@@ -43,6 +43,21 @@
                     const startDateLocal = toDateInputValue(savedStartDateLocal);
                     const endDateLocal = toDateInputValue(savedEndDateLocal);
 
+                    const setFiscalDateInputValue = (input, value) => {
+                        if (input.dataset.fiscalDateFallback === 'true') {
+                            input.type = 'date';
+                            delete input.dataset.fiscalDateFallback;
+                        }
+
+                        input.value = value;
+                        if (input.type === 'date' && value && input.value !== value) {
+                            // BS dates can contain day 32, which native date inputs reject.
+                            input.type = 'text';
+                            input.dataset.fiscalDateFallback = 'true';
+                            input.value = value;
+                        }
+                    };
+
                     
                     // Display values in indicators
                     document.getElementById('organization-name').innerText = `${orgName}`;
@@ -60,7 +75,7 @@
                     // Update all elements with the class "start-date-local"
                     document.querySelectorAll('.start-date-local').forEach(element => {
                         if (element.tagName === 'INPUT') {
-                            element.value = startDateLocal;
+                            setFiscalDateInputValue(element, startDateLocal);
                         } else {
                             element.innerText = savedStartDateLocal || '';
                         }
@@ -71,7 +86,7 @@
                     // Update all elements with the class "end-date-local"
                     document.querySelectorAll('.end-date-local').forEach(element => {
                         if (element.tagName === 'INPUT') {
-                            element.value = endDateLocal;
+                            setFiscalDateInputValue(element, endDateLocal);
                         } else {
                             element.innerText = savedEndDateLocal || '';
                         }

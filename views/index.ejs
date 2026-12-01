@@ -26905,24 +26905,39 @@
                                             };
 
                                             const formatForDisplay = (date) => date.trim();
+                                            const normalizedStartDate = formatForInput(startDate);
+                                            const normalizedEndDate = formatForInput(endDate);
+
+                                            const setFiscalDateInputValue = (input, value) => {
+                                                if (input.dataset.fiscalDateFallback === 'true') {
+                                                    input.type = 'date';
+                                                    delete input.dataset.fiscalDateFallback;
+                                                }
+
+                                                input.value = value;
+                                                if (input.type === 'date' && value && input.value !== value) {
+                                                    // BS dates can contain day 32, which native date inputs reject.
+                                                    input.type = 'text';
+                                                    input.dataset.fiscalDateFallback = 'true';
+                                                    input.value = value;
+                                                }
+                                            };
 
                                             // Update all input fields with matching classes
                                             document.querySelectorAll('.start-date-local').forEach(input => {
                                                 if (input.tagName === 'INPUT') {
-                                                    input.value = formatForInput(startDate);
+                                                    setFiscalDateInputValue(input, normalizedStartDate);
                                                 }
                                                 else {
-                                                    input.innerText = formatForInput(startDate);
+                                                    input.innerText = normalizedStartDate;
                                                 }
-
-                                                console.log('hh', formatForInput(startDate))
                                             });
 
                                             document.querySelectorAll('.end-date-local').forEach(input => {
                                                 if (input.tagName === 'INPUT') {
-                                                    input.value = formatForInput(endDate);
+                                                    setFiscalDateInputValue(input, normalizedEndDate);
                                                 } else {
-                                                    input.innerText = formatForInput(endDate);
+                                                    input.innerText = normalizedEndDate;
                                                 }
                                             });
 
