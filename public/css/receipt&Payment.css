@@ -136,3 +136,226 @@
     background-color: #dc3545;
     max-width: 80px;
 }
+
+/* Receipt & Payment result panels: aligned with the Cash/Bank Book result window. */
+.rp-result {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  width: min(1000px, calc(100vw - 32px));
+  max-height: calc(100vh - 16px) !important;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  background: #fff;
+  border: 1px solid #7aa7c7;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-size: 12px;
+  font-weight: normal;
+}
+
+#Tformat_subgroup.rp-result,
+#Normalformat_subgroup.rp-result {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0;
+  background: #fff;
+  overflow: hidden !important;
+}
+
+.rp-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #d8ebf7;
+  border-bottom: 1px solid #b8d0e2;
+  cursor: grab;
+  user-select: none;
+}
+
+.rp-result-header h2 {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 0;
+  color: #004d80;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.rp-result-date-range {
+  margin-left: auto;
+  color: #004d80;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+#TfromatSubGroupcrossbtn.rp-result-close,
+#NormalformatSubGroupcrossbtn.rp-result-close {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d9534f;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rp-result-close:hover,
+.rp-result-close:focus-visible {
+  background: #c9302c;
+  outline: 2px solid #004d80;
+  outline-offset: 2px;
+}
+
+.rp-result-content,
+.rp-result-content form,
+.rp-result-content .mv-fieldset {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rp-result-content {
+  overflow: hidden;
+  padding: 0 16px;
+}
+
+.rp-result .mv-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rp-result .stm-table-container {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: none !important;
+  overflow: auto;
+}
+
+.rp-result table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
+  color: #222;
+  font-size: 12px;
+}
+
+.rp-result th,
+.rp-result td {
+  padding: 5px 4px;
+  border: 1px solid #b8d0e2;
+  white-space: nowrap;
+}
+
+.rp-result th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #e6f2f8;
+  box-shadow: 0 1px 0 #b8d0e2;
+  color: #004d80;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rp-result td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-sno-col { width: 8%; }
+.rp-particular-col { width: 48%; }
+.rp-alias-col { width: 14%; }
+.rp-amount-col { width: 15%; }
+#RPNormalfromatTable .rp-sno-col { width: 10%; }
+#RPNormalfromatTable .rp-particular-col { width: 52%; }
+#RPNormalfromatTable .rp-alias-col { width: 18%; }
+#RPNormalfromatTable .rp-amount-col { width: 20%; }
+
+.rp-result td:first-child,
+.rp-result td:nth-child(2),
+.rp-result td:nth-child(3) {
+  text-align: left;
+}
+
+.rp-result #RPTfromatTable td:nth-child(2),
+.rp-result #RPNormalfromatTable td:nth-child(2) {
+  white-space: normal;
+}
+
+.rp-result .rp-head td,
+.rp-result .rp-total td,
+.rp-result .rp-grand td {
+  background: #f4f9fc;
+  font-weight: 700;
+}
+
+.rp-result .tb-button-row {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  border-top: 1px solid #b8d0e2;
+  background: #f4f9fc;
+}
+
+.rp-result .tb-button-row button {
+  min-height: 24px;
+  height: 24px;
+  padding: 3px 9px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* Override the shared transaction-table padding for compact report rows. */
+.rp-result .stm-table-container th,
+.rp-result .stm-table-container td {
+  padding: 4px 6px;
+  border: 1px solid #b8d0e2;
+}
+
+@media (max-width: 700px) {
+  .rp-result {
+    width: calc(100vw - 16px);
+  }
+
+  .rp-result-content {
+    padding: 0 8px;
+  }
+
+  .rp-result .tb-button-row {
+    margin: 0 -8px;
+    padding: 8px;
+  }
+
+  .rp-result-date-range {
+    width: 100%;
+    margin-left: 0;
+  }
+}

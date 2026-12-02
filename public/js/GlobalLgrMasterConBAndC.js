@@ -57,7 +57,7 @@
                     } else {
                         ledgerforBandCFiltered[inputId] = ledgerCacheforBandC.filter(item =>
                             item.GLName.toLowerCase().includes(inputVal) ||
-                            item.GLAlias.toLowerCase().includes(inputVal)
+                            item.GlAlias.toLowerCase().includes(inputVal)
                         );
                     }
                     displayLedgersforBandCSuggestions(inputId, listId);

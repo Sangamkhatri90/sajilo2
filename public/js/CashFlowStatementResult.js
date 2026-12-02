@@ -35,14 +35,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let z = 3;
 
-    function makeDivMovable(div) {
+    function makeDivMovable(div, handle = div) {
         if (!div) return;
 
         let drag = false;
         let dx, dy;
 
-        div.addEventListener("mousedown", (e) => {
-            if (["INPUT", "TEXTAREA", "BUTTON"].includes(e.target.tagName)) {
+        handle.addEventListener("mousedown", (e) => {
+            if (e.target.closest("button, input, textarea")) {
                 return;
             }
 
@@ -51,6 +51,11 @@ document.addEventListener("DOMContentLoaded", () => {
             div.style.zIndex = ++z;
 
             const rect = div.getBoundingClientRect();
+
+            div.style.position = "fixed";
+            div.style.transform = "none";
+            div.style.left = `${rect.left}px`;
+            div.style.top = `${rect.top}px`;
 
             dx = e.clientX - rect.left;
             dy = e.clientY - rect.top;
@@ -61,9 +66,12 @@ document.addEventListener("DOMContentLoaded", () => {
         document.addEventListener("mousemove", (e) => {
             if (!drag) return;
 
-            div.style.left = `${e.pageX - dx}px`;
-            div.style.top = `${e.pageY - dy}px`;
-            div.style.position = "absolute";
+            const rect = div.getBoundingClientRect();
+            const min = 8;
+            const left = Math.min(Math.max(min, e.clientX - dx), Math.max(min, window.innerWidth - rect.width - min));
+            const top = Math.min(Math.max(min, e.clientY - dy), Math.max(min, window.innerHeight - rect.height - min));
+            div.style.left = `${left}px`;
+            div.style.top = `${top}px`;
         });
 
         document.addEventListener("mouseup", () => {
@@ -71,7 +79,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    makeDivMovable($("popupTableDivCFS"));
+    const popup = $("popupTableDivCFS");
+    makeDivMovable(popup, popup?.querySelector(".cfs-result-header"));
 
     // -------------------------------------------------
     // Popup controls
@@ -507,6 +516,9 @@ function prepareRows(rows, options) {
                 "Please provide both From Date and To Date."
             );
         }
+
+        const resultDateRange = $("cfs-result-date-range");
+        if (resultDateRange) resultDateRange.textContent = `From ${from} To ${to}`;
 
         const options = {
             summary: $("cashflow-summary")?.checked || false,

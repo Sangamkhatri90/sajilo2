@@ -170,3 +170,251 @@ min-width: 120px; /* Reduced min-width for narrower fields */
     font-size: 18px;
     cursor: pointer;
 }
+
+/* Trial Balance result panels: aligned with the Cash/Bank Book result window. */
+.tb-result {
+  position: fixed;
+  top: 5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  width: min(1000px, calc(100vw - 32px));
+  max-height: 90vh;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #7aa7c7;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-size: 12px;
+  font-weight: normal;
+}
+
+#general_ledger_subgroup.tb-result,
+#trial_balance_subgroup.tb-result {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-height: calc(100vh - 16px) !important;
+  padding: 0;
+  background: #fff;
+  overflow: hidden !important;
+}
+
+.tb-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #d8ebf7;
+  border-bottom: 1px solid #b8d0e2;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.tb-result-header h2 {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 0;
+  color: #004d80;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.tb-result-date-range {
+  margin-left: auto;
+  color: #004d80;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+#general_ledger_closebtn.tb-result-close,
+#trial_balance_closebtn.tb-result-close {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d9534f;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tb-result-close:hover,
+.tb-result-close:focus-visible {
+  background: rgba(0, 77, 128, 0.2);
+  outline: 2px solid #004d80;
+  outline-offset: 2px;
+}
+
+.tb-result-content {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 16px;
+}
+
+.tb-result-content form,
+.tb-result-content .mv-fieldset {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tb-result .mv-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tb-result .stm-table-container {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: none !important;
+  overflow: auto;
+}
+
+.tb-result table {
+  width: 100%;
+  min-width: 0;
+  margin-top: 0 !important;
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
+  color: #222;
+  font-size: 12px;
+}
+
+.tb-result th,
+.tb-result td {
+  padding: 5px 4px;
+  border: 1px solid #b8d0e2;
+  white-space: nowrap;
+}
+
+.tb-result th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #e6f2f8;
+  box-shadow: 0 1px 0 #b8d0e2;
+  color: #004d80;
+  font-weight: 700;
+  text-align: center;
+  white-space: normal;
+}
+
+/* Keep both rows of the General Ledger Trial header visible while scrolling. */
+#GeneralLedgerTrialTable thead tr:first-child th {
+  top: 0;
+  z-index: 3;
+}
+
+#GeneralLedgerTrialTable thead tr:nth-child(2) th {
+  top: 23px;
+  z-index: 2;
+}
+
+.tb-result td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-particular-col { width: 34%; }
+.tb-alias-col { width: 12%; }
+.tb-amount-col { width: 9%; }
+#TrialBalanceTable .tb-sno-col { width: 8%; }
+#TrialBalanceTable .tb-particular-col { width: 48%; }
+#TrialBalanceTable .tb-alias-col { width: 14%; }
+#TrialBalanceTable .tb-amount-col { width: 15%; }
+
+#GeneralLedgerTrialTable td:first-child,
+#TrialBalanceTable td:nth-child(2) {
+  white-space: normal;
+}
+
+.tb-result td:first-child,
+.tb-result td:nth-child(2),
+#TrialBalanceTable td:first-child,
+#TrialBalanceTable td:nth-child(2),
+#TrialBalanceTable td:nth-child(3) {
+  text-align: left;
+}
+
+.tb-result .tb-head td {
+  background: #f4f9fc;
+  color: #004d80;
+  font-weight: 700;
+}
+
+.tb-result .tb-total td,
+.tb-result .tb-grand td {
+  background: #f4f9fc;
+  font-weight: 700;
+}
+
+.tb-result .gentablebuttons,
+.tb-result .tb-button-row {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  border-top: 1px solid #b8d0e2;
+  background: #f4f9fc;
+}
+
+.tb-result .gentablebuttons button,
+.tb-result .tb-button-row button {
+  min-height: 24px;
+  height: 24px;
+  padding: 3px 9px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+@media (max-width: 700px) {
+  .tb-result {
+    top: 8px;
+    width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+  }
+
+  .tb-result-content {
+    padding: 0 8px 8px;
+  }
+
+  .tb-result-date-range {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .tb-result table {
+    font-size: 10px;
+  }
+
+  .tb-result th,
+  .tb-result td {
+    padding: 4px 2px;
+  }
+
+}

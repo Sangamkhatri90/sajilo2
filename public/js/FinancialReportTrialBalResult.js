@@ -17,17 +17,24 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!div) return;
     let drag = false, dx, dy;
     div.addEventListener("mousedown", (e) => {
-      if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.target.closest("button, input, textarea")) return;
       e.preventDefault();
       div.style.zIndex = ++z;
       const r = div.getBoundingClientRect();
+      div.style.position = "fixed";
+      div.style.transform = "none";
+      div.style.left = `${r.left}px`;
+      div.style.top = `${r.top}px`;
       dx = e.clientX - r.left; dy = e.clientY - r.top; drag = true;
     });
     document.addEventListener("mousemove", (e) => {
       if (!drag) return;
-      div.style.left = `${e.pageX - dx}px`;
-      div.style.top = `${e.pageY - dy}px`;
-      div.style.position = "absolute";
+      const r = div.getBoundingClientRect();
+      const min = 8;
+      const left = Math.min(Math.max(min, e.clientX - dx), Math.max(min, window.innerWidth - r.width - min));
+      const top = Math.min(Math.max(min, e.clientY - dy), Math.max(min, window.innerHeight - r.height - min));
+      div.style.left = `${left}px`;
+      div.style.top = `${top}px`;
     });
     document.addEventListener("mouseup", () => (drag = false));
   }
@@ -77,8 +84,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ---------- render both tables from the same items ----------
-  const pad = (it) => `padding-left:${10 + it.depth * 20}px`;
+  const pad = (it) => `padding-left:${8 + it.depth * 12}px`;
   const vals = (it) => FIELDS.map((f) => `<td>${fmt(it[f])}</td>`).join("");
+  const setResultDateRange = (from, to) => {
+    const range = `From ${from} To ${to}`;
+    $("general_ledger_date_range").textContent = range;
+    $("trial_balance_date_range").textContent = range;
+  };
 
   const mainRow = (it) => {
     if (it.kind === "head")
@@ -119,6 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const from = $("TrialBalance_dateFrom").value;
     const to = $("TrialBalance_dateTo").value;
     if (!from || !to) return showCustomAlert("Please provide both From and To dates.");
+    setResultDateRange(from, to);
 
     const opts = {
       groupwise: $("TrialBalance_groupwise")?.checked,

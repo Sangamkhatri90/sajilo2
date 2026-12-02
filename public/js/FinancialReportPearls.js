@@ -25,6 +25,33 @@ document.addEventListener("DOMContentLoaded", () => {
   $("pearlsCloseBtn")?.addEventListener("click", closePanel);
   $("pearlsOkBtn")?.addEventListener("click", closePanel);
 
+  let dragging = false;
+  let offsetX = 0;
+  let offsetY = 0;
+  const dragHandle = panel.querySelector(".pearls-result-header");
+  dragHandle?.addEventListener("mousedown", (e) => {
+    if (e.target.closest("button")) return;
+    e.preventDefault();
+    const rect = panel.getBoundingClientRect();
+    panel.style.position = "fixed";
+    panel.style.transform = "none";
+    panel.style.left = `${rect.left}px`;
+    panel.style.top = `${rect.top}px`;
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+    dragging = true;
+  });
+  document.addEventListener("mousemove", (e) => {
+    if (!dragging) return;
+    const rect = panel.getBoundingClientRect();
+    const min = 8;
+    const left = Math.min(Math.max(min, e.clientX - offsetX), Math.max(min, window.innerWidth - rect.width - min));
+    const top = Math.min(Math.max(min, e.clientY - offsetY), Math.max(min, window.innerHeight - rect.height - min));
+    panel.style.left = `${left}px`;
+    panel.style.top = `${top}px`;
+  });
+  document.addEventListener("mouseup", () => { dragging = false; });
+
   function render(data) {
     lastData = data;
     title.textContent = `PEARLS Report as on ${data.asOnDate}`;

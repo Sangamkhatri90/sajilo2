@@ -1,7 +1,12 @@
 document.addEventListener("DOMContentLoaded", () => {
   const $ = (id) => document.getElementById(id);
   const dateStorageKey = "groupSummaryDates";
-  const savedDates = JSON.parse(sessionStorage.getItem(dateStorageKey) || "{}");
+  let savedDates = {};
+  try {
+    savedDates = JSON.parse(sessionStorage.getItem(dateStorageKey) || "{}") || {};
+  } catch {
+    sessionStorage.removeItem(dateStorageKey);
+  }
   ["FR-GS-datefrom", "FR-GS-dateto"].forEach((id) => {
     const input = $(id);
     if (savedDates[id]) input.value = savedDates[id];
@@ -31,6 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const subTable = $("grpSummarySubTable");
   const ledgerTable = $("grpSummaryLedgerTable");
   const resultBody = document.querySelector("#GroupSummaryMainTable tbody");
+  const resultDateRange = $("fr-gs-result-date-range");
 
   const opts = () => ({
     selectAll: $("FR-GS-selectAllGrpSummary").checked,
@@ -42,25 +48,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---------- draggable dialogs ----------
   let z = 3;
-  function makeDivMovable(div) {
+  function makeDivMovable(div, handle = div) {
     if (!div) return;
     let drag = false, dx, dy;
-    div.addEventListener("mousedown", (e) => {
-      if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+    handle.addEventListener("mousedown", (e) => {
+      if (e.target.closest("button, input, textarea")) return;
       e.preventDefault();
       div.style.zIndex = ++z;
       const r = div.getBoundingClientRect();
+      if (div === panels.result) {
+        div.style.position = "fixed";
+        div.style.transform = "none";
+        div.style.left = `${r.left}px`;
+        div.style.top = `${r.top}px`;
+      }
       dx = e.clientX - r.left; dy = e.clientY - r.top; drag = true;
     });
     document.addEventListener("mousemove", (e) => {
       if (!drag) return;
+      if (div === panels.result) {
+        const r = div.getBoundingClientRect();
+        const min = 8;
+        const left = Math.min(Math.max(min, e.clientX - dx), Math.max(min, window.innerWidth - r.width - min));
+        const top = Math.min(Math.max(min, e.clientY - dy), Math.max(min, window.innerHeight - r.height - min));
+        div.style.left = `${left}px`;
+        div.style.top = `${top}px`;
+        return;
+      }
       div.style.position = "absolute";
       div.style.left = `${e.pageX - dx}px`;
       div.style.top = `${e.pageY - dy}px`;
     });
     document.addEventListener("mouseup", () => (drag = false));
   }
-  Object.values(panels).forEach(makeDivMovable);
+  [panels.group, panels.sub, panels.ledger].forEach((panel) => makeDivMovable(panel));
+  makeDivMovable(panels.result, panels.result?.querySelector(".gs-result-header"));
 
   [["GScloseButton", panels.group], ["GSScloseButton", panels.sub],
    ["fr-gsMaindtXbtn", panels.result], ["fr-gsMaindtOkbtn", panels.result]]
@@ -129,6 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const from = $("FR-GS-datefrom").value;
     const to = $("FR-GS-dateto").value;
     if (!from || !to) return showCustomAlert("Please provide both From and To dates.");
+    if (resultDateRange) resultDateRange.textContent = `From ${from} To ${to}`;
 
     const o = opts();
     const payload = {
@@ -176,8 +199,8 @@ document.addEventListener("DOMContentLoaded", () => {
     `<tr><td><input type="checkbox" class="${cls}" data-${attr}="${esc(id)}"></td><td>${i + 1}</td><td>${esc(name)}</td><td>${esc(alias)}</td></tr>`;
 
   // main form: select all -> load directly, otherwise start the group > subgroup > ledger flow
-  $("movableDiv34").addEventListener("submit", async (e) => {
-    e.preventDefault();
+  const submitGroupSummary = async (e) => {
+    e?.preventDefault();
     hide(panels.group, panels.sub, panels.ledger);
 
     if (opts().selectAll) return load();
@@ -193,7 +216,9 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error(err);
       showCustomAlert("Failed to load groups.");
     }
-  });
+  };
+  $("myForm34").addEventListener("submit", submitGroupSummary);
+  $("fr-gs-okbutton").addEventListener("click", submitGroupSummary);
 
   groupTable.addEventListener("change", async (e) => {
     if (!e.target.matches(".group-summary-checkbox")) return;

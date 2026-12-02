@@ -107,3 +107,108 @@
     background-color: #dc3545;
     max-width: 80px;
 }
+
+#pearlsreportDiv.pearls-result {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  width: min(1000px, calc(100vw - 32px));
+  height: calc(100vh - 16px);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #7aa7c7;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.pearls-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #d8ebf7;
+  border-bottom: 1px solid #b8d0e2;
+  cursor: grab;
+  user-select: none;
+}
+
+.pearls-result-header h2 {
+  margin: 0;
+  color: #004d80;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+#pearlsCloseBtn.pearls-result-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: #d9534f;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#pearlsCloseBtn.pearls-result-close:hover,
+#pearlsCloseBtn.pearls-result-close:focus-visible {
+  border-color: #004d80;
+}
+
+.pearls-result-content {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 51px);
+  min-height: 0;
+  padding: 0 16px;
+}
+
+.pearls-result-table-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+#pearls-data-table {
+  margin-top: 0 !important;
+  color: #222;
+  font-size: 12px;
+}
+
+#pearls-data-table th,
+#pearls-data-table td {
+  padding: 5px 4px;
+  border: 1px solid #b8d0e2;
+}
+
+#pearls-data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #e6f2f8 !important;
+  box-shadow: 0 1px 0 #b8d0e2;
+  color: #004d80;
+  font-weight: 700;
+  text-align: center;
+}
+
+#pearlsreportDivbtns {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  border-top: 1px solid #b8d0e2;
+  background: #f4f9fc;
+}

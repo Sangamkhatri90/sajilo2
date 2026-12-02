@@ -2422,27 +2422,33 @@
                     </div>
                 </div>
                 <!-- Popup Table Container -->
-                <div class="movableDiv" id="popupTableDivCFS" style="display: none;">
-                    <button id="closeTableButtonCFS">&times;</button>
-                    <div class="table-container">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>S.No</th>
-                                    <th>Particular</th>
-                                    <th>Alias</th>
-                                    <th>InFlow</th>
-                                    <th>OutFlow</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- Table rows will go here dynamically -->
-                            </tbody>
-                        </table>
-                        <!-- Action Buttons -->
+                <div class="movableDiv cfs-result" id="popupTableDivCFS" style="display: none;">
+                    <div class="cfs-result-header">
+                        <h2>Cash Flow Statement <span id="cfs-result-date-range" class="cfs-result-date-range"></span></h2>
+                        <button type="button" id="closeTableButtonCFS" class="cfs-result-close" aria-label="Close cash flow statement">&times;</button>
+                    </div>
+                    <div class="cfs-result-content">
+                        <div class="cfs-result-table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Particular</th>
+                                        <th>Alias</th>
+                                        <th>InFlow</th>
+                                        <th>OutFlow</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Table rows will go here dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="cfs-result-actions">
                         <button type="button" class="cfs-button" id="cfs-tb-okbutton">Ok</button>
                         <button type="button" class="cfs-button" id="cfs-tb-printbutton">Print</button>
                         <button type="button" class="cfs-button" id="cfs-tb-exportbutton">Export</button>
+                        </div>
                     </div>
                 </div>
 
@@ -4994,7 +5000,7 @@
                                 <div id="docClassesListforFinRepGrpSum" style="display: none;"
                                     class="suggestions-list2"></div>
                                 <div class="gs-button-row">
-                                    <button type="submit" class="gs-button" id="fr-gs-okbutton">Ok</button>
+                                    <button type="button" class="gs-button" id="fr-gs-okbutton">Ok</button>
                                     <button type="button" class="gs-button" id="cancelButton34">Cancel</button>
                                 </div>
                             </fieldset>
@@ -5003,22 +5009,27 @@
                 </div>
 
                 <div class='movableDiv' id="fr-gsMaindt" style="display:none;">
-                    <button type='button' id="fr-gsMaindtXbtn">X</button>
+                    <div class="gs-result-header">
+                        <h2>Group Summary <span id="fr-gs-result-date-range" class="gs-result-date-range"></span></h2>
+                        <button type='button' id="fr-gsMaindtXbtn" class="gs-result-close" aria-label="Close group summary">&times;</button>
+                    </div>
                     <fieldset class="brs-fieldset">
-                        <table border="1" cellpadding="10" cellspacing="0" style="width: 100%; margin-top: 20px;"
-                            id="GroupSummaryMainTable" class='highlight-table'>
-                            <thead>
-                                <tr>
-                                    <th>S.NO</th>
-                                    <th>Particular</th>
-                                    <th>Alias</th>
-                                    <th>Amount</th>
+                        <div class="gs-result-table-container">
+                            <table border="1" cellpadding="10" cellspacing="0" style="width: 100%; margin-top: 20px;"
+                                id="GroupSummaryMainTable" class='highlight-table'>
+                                <thead>
+                                    <tr>
+                                        <th>S.NO</th>
+                                        <th>Particular</th>
+                                        <th>Alias</th>
+                                        <th>Amount</th>
 
-                                </tr>
-                            </thead>
-                            <tbody>
-                            </tbody>
-                        </table>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
                         <div class="idfat-button-row">
                             <button type="button" class="idfat-button" id='fr-gsMaindtOkbtn'>Ok</button>
                             <button type='button'>Print</button>
@@ -6607,34 +6618,38 @@
                         </form>
                     </div>
                 </div>
-                <div id="pearlsreportDiv" style="display: none;">
-  <button type="button" id="pearlsCloseBtn">X</button>
-  <fieldset>
-    <legend id="pearlsReportTitle">PEARLS Report</legend>
-    <table border="1" id="pearls-data-table"
-           style="border-collapse: collapse; width: 100%; margin-top:20px;">
-      <thead>
-        <tr style="background: #f0f0f0;">
-          <th>Indicator</th>
-          <th>Standard</th>
-          <th>Numerator</th>
-          <th>Denominator</th>
-          <th>Result (%)</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-    <div id="pearlsQualityBox" style="display:none; margin-top:12px;">
-      <strong>Data-quality notes</strong>
-      <ul id="pearlsQualityList"></ul>
-    </div>
-  </fieldset>
-  <div id="pearlsreportDivbtns">
-    <button type="button" id="pearlsOkBtn">Ok</button>
-    <button type="button" id="pearlsPrintBtn">Print</button>
-    <button type="button" id="pearlsExportBtn">Export</button>
-  </div>
-</div>
+                <div class="pearls-result" id="pearlsreportDiv" style="display: none;">
+                    <div class="pearls-result-header">
+                        <h2 id="pearlsReportTitle">PEARLS Report</h2>
+                        <button type="button" id="pearlsCloseBtn" class="pearls-result-close" aria-label="Close PEARLS report">&times;</button>
+                    </div>
+                    <div class="pearls-result-content">
+                        <div class="pearls-result-table-container">
+                            <table border="1" id="pearls-data-table"
+                                style="border-collapse: collapse; width: 100%; margin-top:20px;">
+                                <thead>
+                                    <tr style="background: #f0f0f0;">
+                                        <th>Indicator</th>
+                                        <th>Standard</th>
+                                        <th>Numerator</th>
+                                        <th>Denominator</th>
+                                        <th>Result (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                            <div id="pearlsQualityBox" style="display:none; margin-top:12px;">
+                                <strong>Data-quality notes</strong>
+                                <ul id="pearlsQualityList"></ul>
+                            </div>
+                        </div>
+                        <div id="pearlsreportDivbtns">
+                            <button type="button" id="pearlsOkBtn">Ok</button>
+                            <button type="button" id="pearlsPrintBtn">Print</button>
+                            <button type="button" id="pearlsExportBtn">Export</button>
+                        </div>
+                    </div>
+                </div>
               
 
 
@@ -7226,15 +7241,22 @@
 
                 <!-- Sub Group HTML for Receipt & Payment (T format) -->
 
-                <div class="movableDiv" id="Tformat_subgroup" style="display: none;">
-                    <button id="TfromatSubGroupcrossbtn">&times;</button>
-                    <div class="mv-container" style="max-width: 910px;">
+                <div class="movableDiv rp-result" id="Tformat_subgroup" style="display: none;">
+                    <div class="rp-result-header">
+                        <h2>Receipt &amp; Payment <span id="rp_t_date_range" class="rp-result-date-range"></span></h2>
+                        <button type="button" id="TfromatSubGroupcrossbtn" class="rp-result-close" aria-label="Close receipt and payment report">&times;</button>
+                    </div>
+                    <div class="rp-result-content">
                         <form action="" id="">
                             <fieldset class="mv-fieldset">
 
                                 <!-- Table -->
                                 <div class="stm-table-container" style="max-width: 880px;">
                                     <table id="RPTfromatTable" class='highlight-table'>
+                                        <colgroup>
+                                            <col class="rp-sno-col"><col class="rp-particular-col"><col class="rp-alias-col">
+                                            <col class="rp-amount-col"><col class="rp-amount-col">
+                                        </colgroup>
                                         <thead>
                                             <tr>
                                                 <th>S.No</th>
@@ -7263,15 +7285,21 @@
 
                 <!-- Sub Group HTML for Receipt & Payment (Normal format) -->
 
-                <div class="movableDiv" id="Normalformat_subgroup" style="display: none;">
-                    <button id="NormalformatSubGroupcrossbtn">&times;</button>
-                    <div class="mv-container" style="max-width: 910px;">
+                <div class="movableDiv rp-result" id="Normalformat_subgroup" style="display: none;">
+                    <div class="rp-result-header">
+                        <h2>Receipt &amp; Payment <span id="rp_normal_date_range" class="rp-result-date-range"></span></h2>
+                        <button type="button" id="NormalformatSubGroupcrossbtn" class="rp-result-close" aria-label="Close receipt and payment report">&times;</button>
+                    </div>
+                    <div class="rp-result-content">
                         <form action="" id="">
                             <fieldset class="mv-fieldset">
 
                                 <!-- Table -->
                                 <div class="stm-table-container" style="max-width: 880px;">
                                     <table id="RPNormalfromatTable" class='highlight-table'>
+                                        <colgroup>
+                                            <col class="rp-sno-col"><col class="rp-particular-col"><col class="rp-alias-col"><col class="rp-amount-col">
+                                        </colgroup>
                                         <thead>
                                             <tr>
                                                 <th>S.No</th>
@@ -18258,9 +18286,12 @@
                 </div>
             </div>
             <!-- Sub Group HTML for General Ledger Trial -->
-            <div class="movableDiv" id="general_ledger_subgroup" style="display: none;">
-                <button id="general_ledger_closebtn">&times;</button>
-                <div class="mv-container" style="max-width: 910px;">
+            <div class="movableDiv tb-result" id="general_ledger_subgroup" style="display: none;">
+                <div class="tb-result-header">
+                    <h2>General Ledger Trial <span id="general_ledger_date_range" class="tb-result-date-range"></span></h2>
+                    <button type="button" id="general_ledger_closebtn" class="tb-result-close" aria-label="Close general ledger trial">&times;</button>
+                </div>
+                <div class="tb-result-content">
                     <form action="" id="">
                         <fieldset class="mv-fieldset">
                             <!-- Table -->
@@ -18268,6 +18299,12 @@
                                 <table border="1" cellpadding="10" cellspacing="0"
                                     style="width: 100%; margin-top: 20px;" id="GeneralLedgerTrialTable"
                                     class='highlight-table'>
+                                    <colgroup>
+                                        <col class="tb-particular-col">
+                                        <col class="tb-alias-col">
+                                        <col class="tb-amount-col"><col class="tb-amount-col"><col class="tb-amount-col">
+                                        <col class="tb-amount-col"><col class="tb-amount-col"><col class="tb-amount-col">
+                                    </colgroup>
                                     <thead>
                                         <tr>
                                             <th colspan="2"></th>
@@ -18303,15 +18340,22 @@
 
             <!-- Sub Group HTML for Trial Balance (Closing Only) -->
 
-            <div class="movableDiv" id="trial_balance_subgroup" style="display: none;">
-                <button id="trial_balance_closebtn">&times;</button>
-                <div class="mv-container" style="max-width: 910px;">
+            <div class="movableDiv tb-result" id="trial_balance_subgroup" style="display: none;">
+                <div class="tb-result-header">
+                    <h2>Trial Balance <span id="trial_balance_date_range" class="tb-result-date-range"></span></h2>
+                    <button type="button" id="trial_balance_closebtn" class="tb-result-close" aria-label="Close trial balance">&times;</button>
+                </div>
+                <div class="tb-result-content">
                     <form action="" id="">
                         <fieldset class="mv-fieldset">
 
                             <!-- Table -->
                             <div class="stm-table-container" style="max-width: 880px;">
                                 <table id="TrialBalanceTable" class='highlight-table'>
+                                    <colgroup>
+                                        <col class="tb-sno-col"><col class="tb-particular-col"><col class="tb-alias-col">
+                                        <col class="tb-amount-col"><col class="tb-amount-col">
+                                    </colgroup>
                                     <thead>
                                         <tr>
                                             <th>S.No</th>
