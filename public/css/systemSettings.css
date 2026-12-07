@@ -139,6 +139,14 @@
         border-radius: 3px;
         font-size: 11px; /* Smaller font size */
       }
+
+    /* Keep the inline reminder interval field from pushing "Day Difference" outside its fieldset. */
+    #SSIEvery {
+        width: 60px;
+        box-sizing: border-box;
+        margin: 0 4px;
+        vertical-align: middle;
+    }
   
   .ss-text-s:focus {
           border-color: #0b62e4;

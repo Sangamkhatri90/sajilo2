@@ -7,11 +7,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const selector = document.getElementById('ageingAccountTypeSelector');
   const selectorBody = document.querySelector('#ageingAccountTypeTable tbody');
   const selectorSearch = document.getElementById('ageingAccountTypeSearch');
-  const selectedText = document.getElementById('doc-class-acc-als-age-rep');
+  const pagination = document.getElementById('ageingAccountTypePagination');
   const viewer = document.getElementById('ageingReportViewer');
   const reportTable = document.getElementById('ageingReportTable');
   let accountTypes = [];
   let selectedGlids = [];
+  let selectorPage = 1;
+  let selectorPageSize = 100;
 
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
@@ -20,12 +22,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const renderSelector = () => {
     const search = selectorSearch.value.trim().toLowerCase();
-    selectorBody.innerHTML = accountTypes
+    const filtered = accountTypes
       .filter(item => !search || `${item.GLName} ${item.GLAlias || ''}`.toLowerCase().includes(search))
+    const pageCount = Math.max(1, Math.ceil(filtered.length / selectorPageSize));
+    selectorPage = Math.min(selectorPage, pageCount);
+    const start = (selectorPage - 1) * selectorPageSize;
+
+    selectorBody.innerHTML = filtered.slice(start, start + selectorPageSize)
       .map((item, index) => `<tr>
         <td><input type="checkbox" class="ageing-account-type" value="${item.GLID}" ${selectedGlids.includes(Number(item.GLID)) ? 'checked' : ''}></td>
-        <td>${index + 1}</td><td>${escapeHtml(item.GLName)}</td><td>${escapeHtml(item.GLAlias || '')}</td>
+        <td>${start + index + 1}</td><td>${escapeHtml(item.GLName)}</td><td>${escapeHtml(item.GLAlias || '')}</td>
       </tr>`).join('');
+
+    pagination.innerHTML = `<button type="button" data-page="prev" ${selectorPage <= 1 ? 'disabled' : ''}>‹</button>
+      <span>Page</span><select data-page-select ${filtered.length ? '' : 'disabled'}>${Array.from({ length: pageCount }, (_, index) => `<option value="${index + 1}" ${index + 1 === selectorPage ? 'selected' : ''}>${index + 1}</option>`).join('')}</select>
+      <span>/ ${filtered.length ? pageCount : 0}</span><button type="button" data-page="next" ${selectorPage >= pageCount || !filtered.length ? 'disabled' : ''}>›</button>
+      <span>${filtered.length ? `${start + 1}-${Math.min(selectorPage * selectorPageSize, filtered.length)} of ${filtered.length}` : 'No results'}</span>
+      <label>Rows: <select data-page-size>${[100, 200, 500].map(size => `<option value="${size}" ${size === selectorPageSize ? 'selected' : ''}>${size}</option>`).join('')}</select></label>`;
+    pagination.querySelector('[data-page="prev"]').onclick = () => { selectorPage--; renderSelector(); };
+    pagination.querySelector('[data-page="next"]').onclick = () => { selectorPage++; renderSelector(); };
+    pagination.querySelector('[data-page-select]').onchange = event => { selectorPage = Number(event.target.value); renderSelector(); };
+    pagination.querySelector('[data-page-size]').onchange = event => { selectorPageSize = Number(event.target.value); selectorPage = 1; renderSelector(); };
   };
 
   const loadAccountTypes = async () => {
@@ -35,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     accountTypes = data.accountTypes || [];
     selectedGlids = [];
     selectorSearch.value = '';
+    selectorPage = 1;
     renderSelector();
   };
 
@@ -42,6 +60,11 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       await loadAccountTypes();
       selector.style.display = 'block';
+      const panel = selector.querySelector('.ageing-selector-panel');
+      const { left, top } = panel.getBoundingClientRect();
+      panel.style.transform = 'none';
+      panel.style.left = `${left}px`;
+      panel.style.top = `${top}px`;
     } catch (error) {
       alert(error.message);
     }
@@ -99,15 +122,14 @@ document.addEventListener('DOMContentLoaded', () => {
     event.preventDefault();
     if (selectAll.checked) {
       selectedGlids = [];
-      selectedText.value = 'All account types';
       showReport();
     } else {
       showSelector();
     }
   });
 
-  category.addEventListener('change', () => { selectedGlids = []; selectedText.value = ''; });
-  selectorSearch.addEventListener('input', renderSelector);
+  category.addEventListener('change', () => { selectedGlids = []; });
+  selectorSearch.addEventListener('input', () => { selectorPage = 1; renderSelector(); });
   selectorBody.addEventListener('change', event => {
     if (!event.target.matches('.ageing-account-type')) return;
     const glid = Number(event.target.value);
@@ -119,11 +141,30 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('clearAgeingAccountTypes').addEventListener('click', () => { selectedGlids = []; renderSelector(); });
   document.getElementById('confirmAgeingAccountTypes').addEventListener('click', () => {
     if (!selectedGlids.length) return alert('Select at least one account type.');
-    const names = accountTypes.filter(item => selectedGlids.includes(Number(item.GLID))).map(item => item.GLName);
-    selectedText.value = names.join(', ');
     selector.style.display = 'none';
     showReport();
   });
   ['closeAgeingAccountTypeSelector', 'cancelAgeingAccountTypes'].forEach(id => document.getElementById(id).addEventListener('click', () => { selector.style.display = 'none'; }));
   document.getElementById('closeAgeingReportViewer').addEventListener('click', () => { viewer.style.display = 'none'; });
+
+  const panel = selector.querySelector('.ageing-selector-panel');
+  const dragHandle = panel.querySelector('.ageing-selector-drag-handle');
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+  let isDragging = false;
+
+  dragHandle.addEventListener('mousedown', event => {
+    if (event.target.closest('button')) return;
+    const { left, top } = panel.getBoundingClientRect();
+    dragOffsetX = event.clientX - left;
+    dragOffsetY = event.clientY - top;
+    isDragging = true;
+    event.preventDefault();
+  });
+  document.addEventListener('mousemove', event => {
+    if (!isDragging) return;
+    panel.style.left = `${event.clientX - dragOffsetX}px`;
+    panel.style.top = `${event.clientY - dragOffsetY}px`;
+  });
+  document.addEventListener('mouseup', () => { isDragging = false; });
 });

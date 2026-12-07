@@ -76,6 +76,25 @@ min-width: 120px; /* Reduced min-width for narrower fields */
   outline: none;
 }
 
+/* Keep Auto Number labels and fields in consistent columns without affecting other settings fields. */
+#myForm8 .ans-auto-number-fields .ans-form-style-horizontal3 > div {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 6px;
+}
+
+#myForm8 .ans-auto-number-fields .ans-form-style-horizontal3 label {
+  white-space: nowrap;
+}
+
+#myForm8 .ans-auto-number-fields .ans-form-style-horizontal3 .ans-text,
+#myForm8 .ans-auto-number-fields .ans-form-style-horizontal3 .ans-date {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+
 .ans-table-container {
   max-height: 295px;
   overflow-y: auto;

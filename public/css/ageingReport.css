@@ -135,7 +135,7 @@
   position: fixed;
   inset: 0;
   z-index: 10001;
-  background: rgba(0, 0, 0, .2);
+  pointer-events: none;
 }
 
 .ageing-selector-panel, .ageing-report-viewer {
@@ -148,6 +148,32 @@
   background: #f5f5f5;
   box-shadow: 0 3px 12px rgba(0, 0, 0, .35);
   z-index: 10002;
+}
+
+.ageing-selector-panel {
+  pointer-events: auto;
+}
+
+#movableDiv7 .ageing-doc-class {
+  position: relative;
+}
+
+#movableDiv7 #docClassesListforAccAlsAgeRep {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  z-index: 10003;
+}
+
+.ageing-selector-drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  cursor: move;
+  font-size: 13px;
+  font-weight: bold;
 }
 
 .ageing-close {
@@ -190,3 +216,12 @@
 .ageing-report-title { padding: 8px; text-align: center; font-size: 18px; font-weight: bold; }
 .ageing-report-title span { float: right; font-size: 12px; font-weight: normal; }
 #ageingReportTable .amount { text-align: right; }
+
+.ageing-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  font-size: 12px;
+}

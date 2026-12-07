@@ -64,6 +64,7 @@
     <!--Singular Div-->
     <link rel="stylesheet" href="/css/voucherPosting.css">
     <link rel="stylesheet" href="/css/shortcutkeys.css">
+    <link rel="stylesheet" href="/css/projectDocumentation.css">
     <link rel="stylesheet" href="/css/calculator.css">
     <link rel="stylesheet" href="/css/accountLock.css">
     <link rel="stylesheet" href="/css/accountAnalysis.css">
@@ -574,7 +575,7 @@
                         <a href="#" class="uls">Help</a>
                         <div class="dropdown-menu submenu">
                             <ul class="menu">
-                                <li><a href="/hero.html">Contents</a></li>
+                                <li><a href="#" id="toggleButton200">Contents</a></li>
                                 <li><a href="#" id="toggleButton5">Shortcut Keys</a></li>
                                 <li><a href="#" id="toggleButton4">Calculator</a></li>
                                 <li><a href="#">About SAJILO</a></li>
@@ -1410,9 +1411,11 @@
 
                 <!--ShortKeys-->
                 <div class="movableDiv" id="movableDiv5">
-                    <h2 class="sk-h2">Shortcut Keys</h2>
+                    <div class="sk-header">
+                        <h2 class="sk-h2">Shortcut Keys</h2>
+                        <button type="button" id="closeButton5" aria-label="Close shortcut keys">&times;</button>
+                    </div>
                     <div class="sk-crey">
-                        <button id="closeButton5">&times;</button>
                         <p><strong>You can create your own Shortcut Keys from Tools->>Utility->>Switch Board Master.
                             </strong>
                         </p>
@@ -1632,9 +1635,59 @@
 
                                 </tbody>
                             </table>
-                            <button id="cancelButton5">Close</button>
                         </form>
                     </div>
+                    <div class="sk-button-row">
+                        <button type="button" id="shortcutKeysOkButton">OK</button>
+                        <button type="button" id="shortcutKeysPrintButton">Print</button>
+                        <button type="button" id="shortcutKeysExportButton">Export</button>
+                        <button type="button" id="cancelButton5">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Project Documentation -->
+                <div class="movableDiv project-documentation" id="movableDiv200" role="dialog"
+                    aria-modal="true" aria-labelledby="projectDocumentationTitle">
+                    <div class="project-documentation-header">
+                        <div>
+                            <p class="project-documentation-eyebrow">SAJILO Documentation</p>
+                            <h2 id="projectDocumentationTitle">Cooperative Management System</h2>
+                        </div>
+                        <button type="button" id="closeButton200" aria-label="Close documentation">&times;</button>
+                    </div>
+                    <div class="project-documentation-body">
+                        <section>
+                            <h3>Project idea</h3>
+                            <p>SAJILO is an integrated system for cooperatives and financial organizations. It keeps member, account, transaction, and accounting work in one application so daily operations and financial reporting remain connected.</p>
+                        </section>
+                        <section>
+                            <h3>Core concept</h3>
+                            <p>Information is entered once at the appropriate point of work—such as member registration, account opening, voucher entry, or a transaction—and is then available to related ledgers, registers, statements, and reports.</p>
+                        </section>
+                        <section>
+                            <h3>Key features</h3>
+                            <div class="project-documentation-grid">
+                                <article><h4>Organization &amp; security</h4><p>Organization setup, fiscal-year handling, user management, user rights, and system settings.</p></article>
+                                <article><h4>Member management</h4><p>Member registration and maintenance, member details, profession, qualification, district, and municipality records.</p></article>
+                                <article><h4>Accounts &amp; products</h4><p>Account types, account opening and maintenance, interest, penalty, rebate, lock/unlock, and product-related settings.</p></article>
+                                <article><h4>Transactions &amp; vouchers</h4><p>Cash and bank transactions, journal vouchers, receipt/payment activity, cheque handling, and narration support.</p></article>
+                                <article><h4>Savings, loans &amp; shares</h4><p>Savings and loan workflows, installment schedules, renewals, share issue and transfer utilities, and related registers.</p></article>
+                                <article><h4>Books &amp; registers</h4><p>Cash/bank books, day book, general ledger, journal book, cheque register, account register, and transaction tracking.</p></article>
+                                <article><h4>Financial reporting</h4><p>Trial balance, receipt and payment, cash flow, bank reconciliation, final accounts, PEARLS, division, and maturity reports.</p></article>
+                                <article><h4>Operational tools</h4><p>Auto numbering, SMS and mobile-banking settings, signatories, shortcut keys, calculator, export, printing, and utility tools.</p></article>
+                            </div>
+                        </section>
+                        <section>
+                            <h3>Typical workflow</h3>
+                            <ol>
+                                <li>Set up the organization, fiscal year, users, and accounting structure.</li>
+                                <li>Register members and create the required account or product records.</li>
+                                <li>Record daily transactions and vouchers.</li>
+                                <li>Review books, registers, and financial reports for operations and decision-making.</li>
+                            </ol>
+                        </section>
+                    </div>
+                    <button type="button" id="cancelButton200" hidden>Close</button>
                 </div>
 
                 <!--Account Renew Register-->
@@ -1777,14 +1830,14 @@
                                     </div>
                                 </div>
                                 <div class="ar-form-style-horizontal3">
-                                    <div>
+                                    <div class="ageing-doc-class">
                                         <label for="">Doc.Class</label>
                                         <input type="text" name="ARDocClass" class="benchods"
-                                            id="doc-class-acc-als-age-rep" readonly
-                                            placeholder="Selected account types">
-                                    </div>
-                                    <div id="docClassesListforAccAlsAgeRep" style="display: none;"
-                                        class="suggestions-list2">
+                                            id="doc-class-acc-als-age-rep" autocomplete="off"
+                                            placeholder="Type or click to get lists ..">
+                                        <div id="docClassesListforAccAlsAgeRep" style="display: none;"
+                                            class="suggestions-list2">
+                                        </div>
                                     </div>
                                     <div>
                                         <input type="checkbox" name="ARSelectAll" id="ar-lajita">
@@ -1830,7 +1883,7 @@
                                                 </div>
                                             </div>
 
-                                            <fieldset class="ans-fieldset">
+                                            <fieldset class="ans-fieldset ans-auto-number-fields">
                                                 <legend class="ans-legend">Auto Number</legend>
                                                 <div class="ans-form-style-horizontal3">
                                                     <div>
@@ -1901,7 +1954,7 @@
                                                 </div>
                                             </div>
 
-                                            <fieldset class="ans-fieldset">
+                                            <fieldset class="ans-fieldset ans-auto-number-fields">
                                                 <legend class="ans-legend">Auto Number</legend>
                                                 <div class="ans-form-style-horizontal3">
                                                     <div>
@@ -7930,7 +7983,10 @@
 
                 <div id="ageingAccountTypeSelector" class="ageing-overlay" style="display: none;">
                     <div class="ageing-selector-panel">
-                        <button type="button" id="closeAgeingAccountTypeSelector" class="ageing-close">&times;</button>
+                        <div class="ageing-selector-drag-handle">
+                            <span>Select Item(s) from list</span>
+                            <button type="button" id="closeAgeingAccountTypeSelector" class="ageing-close">&times;</button>
+                        </div>
                         <fieldset class="ar-fieldset">
                             <legend class="ar-legend">Select Item(s) from list</legend>
                             <div class="ageing-selector-table-wrap">
@@ -7947,6 +8003,7 @@
                                 </table>
                             </div>
                             <input type="search" id="ageingAccountTypeSearch" class="ar-text" placeholder="Search here">
+                            <div id="ageingAccountTypePagination" class="ageing-pagination" aria-live="polite"></div>
                             <div class="ar-button-row">
                                 <button type="button" id="confirmAgeingAccountTypes" class="ar-button">Ok</button>
                                 <button type="button" id="selectAllAgeingAccountTypes" class="ar-button">Select
@@ -18111,15 +18168,27 @@
                                 <button type="button" class="dqa-button" id="executeBtn">Go</button>
                                 <button type="button" class="dqa-button" id="resetButton">Reset</button>
                             </div>
-                            <fieldset>
-                                <div id="results"></div>
-                            </fieldset>
                         </fieldset>
                         <div class="dqa-button-row">
                             <button type="button" class="dqa-button" id="cancelButton132">Ok</button>
-                            <button class="dqa-button">Print</button>
                         </div>
                     </form>
+                </div>
+            </div>
+            <div class="dqa-result" id="dbQueryResultDiv" style="display: none;">
+                <div class="dqa-result-header">
+                    <h2>Database Query Result</h2>
+                    <button type="button" id="dbQueryResultCloseBtn" class="dqa-result-close" aria-label="Close database query result">&times;</button>
+                </div>
+                <div class="dqa-result-content">
+                    <div class="dqa-result-table-container">
+                        <div id="results"></div>
+                    </div>
+                        <div id="dbQueryResultPagination" class="dqa-pagination" aria-live="polite"></div>
+                    <div class="dqa-result-actions">
+                        <button type="button" id="dbQueryResultOkBtn">Ok</button>
+                        <button type="button" id="dbQueryResultPrintBtn">Print</button>
+                    </div>
                 </div>
             </div>
 

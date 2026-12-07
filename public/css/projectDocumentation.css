@@ -1,0 +1,64 @@
+.project-documentation {
+    display: none;
+    position: fixed;
+    top: 8px;
+    left: max(16px, calc(50% - 450px));
+    width: min(900px, calc(100vw - 32px));
+    max-height: calc(100vh - 16px);
+    box-sizing: border-box;
+    z-index: 10001;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid #b8c7d3;
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .22);
+    color: #243746;
+}
+
+.project-documentation-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 18px 22px;
+    background: #d8ebf7;
+    border-bottom: 1px solid #b8d0e2;
+    color: #004d80;
+    cursor: grab;
+    user-select: none;
+}
+
+.project-documentation-header h2,
+.project-documentation-header p { margin: 0; }
+.project-documentation-header h2 { font-size: 17px; line-height: 1.25; }
+.project-documentation-eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.project-documentation-header button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: #d9534f;
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.project-documentation-header button:hover,
+.project-documentation-header button:focus-visible { border-color: #004d80; }
+.project-documentation-body { padding: 20px 22px; }
+.project-documentation-body section + section { margin-top: 22px; }
+.project-documentation-body h3 { margin: 0 0 8px; color: #0e4d81; }
+.project-documentation-body p { margin: 0; line-height: 1.55; }
+.project-documentation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.project-documentation-grid article { padding: 13px; border: 1px solid #d8e1e8; border-radius: 6px; background: #f8fbfd; }
+.project-documentation-grid h4 { margin: 0 0 6px; color: #174f7d; }
+.project-documentation-grid p { font-size: 14px; }
+.project-documentation-body ol { margin: 0; padding-left: 22px; line-height: 1.7; }
+
+@media (max-width: 600px) {
+    .project-documentation { top: 8px; }
+    .project-documentation-header, .project-documentation-body { padding: 16px; }
+    .project-documentation-grid { grid-template-columns: 1fr; }
+}

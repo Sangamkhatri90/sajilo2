@@ -1,10 +1,11 @@
 
 .sk-table-container {
     width: 100%;
-    max-height:500px;  /* Fixed height for scrolling */
-    overflow-y: auto; /* Enables vertical scrolling */
-    border: 1px solid #ccc;
-    margin: 0 auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    border: 0;
+    margin: 0;
     background-color: #fff;
     border-radius: 5px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
@@ -14,23 +15,39 @@
 .sk-table {
     width: 100%;
     border-collapse: collapse;
+    border-spacing: 0;
     position: relative;
+    table-layout: auto;
+    color: #222;
+    font-size: 12px;
 }
 
 .sk-table th, .sk-table td {
-    color: black;
-    padding: 10px;
+    padding: 5px 4px;
     text-align: left;
-    border-bottom: 1px solid #ddd;
+    border: 1px solid #b8d0e2;
     position: relative; /* Ensures each table cell is part of the stacking context */
     z-index: 5; /* Lower than the sticky header but above other potential overlaps */
 }
 
 .sk-table th {
-    background-color: #f2f2f2;
+    background: #e6f2f8;
+    box-shadow: 0 1px 0 #b8d0e2;
+    color: #004d80;
+    font-weight: 700;
+    text-align: center;
+    white-space: normal;
     position:sticky; /* Make header sticky */
     top: 0; /* Stick to the top */
     z-index: 10; /* Ensure the header is above other elements */
+}
+
+.sk-table th:first-child,
+.sk-table td:first-child,
+.sk-table th:last-child,
+.sk-table td:last-child {
+    width: 1%;
+    white-space: nowrap;
 }
 
 .sk-table tr:nth-child(even) {
@@ -39,18 +56,86 @@
 .sk-crey{
     text-align: center;
     color: red;
+    padding: 8px 16px;
 }
 .sk-h2{
-
-    text-align: center;
-    color: rgb(18, 201, 79);
+    margin: 0;
+    color: #004d80;
+    font-size: 17px;
+    line-height: 1.25;
 }
 
-/* Ensure that movable divs have lower z-index, so they don't cover the table */
-.movableDiv5 {
-    position: absolute; /* or fixed if you want it to stay on the screen */
-    z-index: 1000; /* Ensure movable div is above the content but behind the sticky header */
-    background-color: #fff; /* White background */
-    border: 1px solid #ccc; /* Border for the movable div */
-    padding: 15px;
-  }
+/* Match the database-query result window layout and controls. */
+#movableDiv5 {
+    position: fixed;
+    top: 8px;
+    left: max(16px, calc(50% - 500px));
+    z-index: 10001;
+    width: min(1000px, calc(100vw - 32px));
+    height: calc(100vh - 16px);
+    box-sizing: border-box;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #7aa7c7;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    font-size: 12px;
+    font-weight: normal;
+}
+
+#movableDiv5[style*="display: block"] {
+    display: flex !important;
+    flex-direction: column;
+}
+
+.sk-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #d8ebf7;
+    border-bottom: 1px solid #b8d0e2;
+    cursor: grab;
+    user-select: none;
+}
+
+#closeButton5 {
+    position: static;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: #d9534f;
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#closeButton5:hover,
+#closeButton5:focus-visible {
+    border-color: #004d80;
+}
+
+.sk-button-row {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-top: 1px solid #b8d0e2;
+    background: #f4f9fc;
+}
+
+.sk-button-row button {
+    min-height: 24px;
+    height: 24px;
+    padding: 3px 9px;
+    font-size: 11px;
+    line-height: 1;
+}
