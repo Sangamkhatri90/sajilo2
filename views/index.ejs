@@ -155,7 +155,6 @@
     <link rel="stylesheet" href="/css/collectorMaster.css">
     <link rel="stylesheet" href="/css/memberMaster.css">
     <!-- <link rel="stylesheet" href="/css/journalVoucher.css"> -->
-    <link rel="stylesheet" href="/css/transactionMaster.css">
     <link rel="stylesheet" href="/css/receiptVoucherMaster.css">
     <link rel="stylesheet" href="/css/receiptVoucher.css">
     <link rel="stylesheet" href="/css/newAccountType.css">
@@ -5367,7 +5366,7 @@
                     </div>
                 </div>
 
-                <!--Journal Voucher Master-->
+                <!-- Data Entry Journal Voucher Master-->
                 <!-- <div class="movableDiv" id="movableDiv38">
                     <button id="closeButton38">&times;</button>
                     <div class="jv-container">
@@ -5642,6 +5641,10 @@
         <form action="" id="myForm38" class="mw-table-form">
           <fieldset>
             <div class="mw-table-container">
+                <div id="tmTableLoading" class="mw-table-loading" aria-live="polite"
+                    aria-hidden="true">
+                <span class="mw-loading-spinner"></span>Loading vouchers...
+                                            </div>
               <table class="highlight-table" id="JVTablevalues">
                 <thead>
                   <tr>
@@ -5676,6 +5679,7 @@
                   <tr><td colspan="16">&nbsp;</td></tr>
                 </tbody>
               </table>
+              <p id="dejvError" style="color: red;"></p>
             </div>
 
             <div id="jvPagination" class="mw-pagination" aria-live="polite">
@@ -5761,7 +5765,7 @@
                     <label for="DE-JVM-searchledger">Ledger</label>
                     <input type="text" class="mw-text" name="JVLedger" id="DE-JVM-searchledger"
                            placeholder="Type or click to get list">
-                    <div id="LedgerListForDEJVMsearchDIV" class="mw-suggestions"></div>
+                    <div id="LedgerListForDEJVMsearchDIV" class="mw-suggestions" style="display: none;"></div>
                   </div>
                   <div>
                     <label for="JVSubLedger">Sub Ledger</label>
@@ -5789,8 +5793,8 @@
                 <div class="mw-suggestion-field">
                   <label for="de-jvm-coll-searchinput">Collector</label>
                   <input type="text" class="mw-text" name="JVCollector" id="de-jvm-coll-searchinput"
-                         placeholder="Type or click to Get List">
-                  <div id="CollectorsListForDEJVMsearchDIV" class="mw-suggestions"></div>
+                         placeholder="Type or click to get list">
+                  <div id="CollectorsListForDEJVMsearchDIV" class="mw-suggestions" style="display: none;"></div>
                 </div>
               </div>
 
@@ -9094,18 +9098,24 @@
                             <input type="hidden" id="username-pr" name="username" required>
                             <div>
                                 <label for="oldPassword">Old Password:</label>
-                                <input type="password" class="cp-text" id="oldPassword" name="oldPassword">
-                                <span id="password-eye"><i class="ri-eye-off-line"></i></span>
+                                <div class="cp-password-wrapper">
+                                    <input type="password" class="cp-text" id="oldPassword" name="oldPassword" required>
+                                    <button type="button" class="cp-password-toggle" id="password-eye" data-password-label="old password" aria-label="Show old password" aria-pressed="false"><i class="ri-eye-off-line"></i></button>
+                                </div>
                             </div>
                             <div>
                                 <label for="newPassword">New Password:</label>
-                                <input type="password" class="cp-text" id="newPassword" name="newPassword">
-                                <span id="password-eye2"><i class="ri-eye-off-line"></i></span>
+                                <div class="cp-password-wrapper">
+                                    <input type="password" class="cp-text" id="newPassword" name="newPassword" required>
+                                    <button type="button" class="cp-password-toggle" id="password-eye2" data-password-label="new password" aria-label="Show new password" aria-pressed="false"><i class="ri-eye-off-line"></i></button>
+                                </div>
                             </div>
                             <div>
                                 <label for="confirmPassword">Confirm Password:</label>
-                                <input type="password" class="cp-text" id="confirmPassword" name="confirmPassword">
-                                <span id="password-eye3"><i class="ri-eye-off-line"></i></span>
+                                <div class="cp-password-wrapper">
+                                    <input type="password" class="cp-text" id="confirmPassword" name="confirmPassword" required>
+                                    <button type="button" class="cp-password-toggle" id="password-eye3" data-password-label="confirm password" aria-label="Show confirm password" aria-pressed="false"><i class="ri-eye-off-line"></i></button>
+                                </div>
                             </div>
                             <div class="errors" id="messages"></div>
                             <div class="cp-button-row">
@@ -9115,6 +9125,8 @@
                         </fieldset>
                     </form>
                 </div>
+
+
                 <div class="movableDiv" id="GrpSummaryDiv" style="display: none;">
                     <form id="GrpSummaryDivForm">
                         <button id="GScloseButton">&times;</button>
@@ -12068,73 +12080,40 @@
                     </div>
                 </div>
 
-                <!--Transaction Master-->
-                <div class="movableDiv" id="movableDiv99">
-                    <button type="button" id="closeButton99">&times;</button>
-                    <div class="tm-container">
-                        <form action="" id="tyForm99">
-                            <fieldset class="tm-fieldset">
-                                <legend class="tm-legend">Transaction Master</legend>
-                                <div class="tm-button-row">
-                                    <a href="#" style="text-decoration: none;">
-                                        <button type="button" class="new-button" id="tm-new-transaction-button">
-                                            <i class="fas fa-plus" alt=""></i>New
-                                        </button>
-                                    </a>
-                                    <a href="#" style="text-decoration: none;">
-                                        <button type="button" class="edit-button" id="">
-                                            <i class="fas fa-edit" alt=""></i>Edit
-                                        </button>
-                                    </a>
-                                    <a href="#" style="text-decoration: none;">
-                                        <button type="button" class="delete-button" id="">
-                                            <i class="fas fa-trash-alt"></i>Delete
-                                        </button>
-                                    </a>
-                                    <a href="#" style="text-decoration: none;">
-                                        <button type="button" class="copy-button" id="">
-                                            <i class="fas fa-copy"></i>Copy
-                                        </button>
-                                    </a>
-                                    <a href="" style="text-decoration: none;">
-                                        <button type="button" class="print-button" id="print-button">
-                                            <i class="fas fa-print" alt=""></i>Print
-                                        </button>
-                                    </a>
-                                    <a href="" style="text-decoration: none;">
-                                        <button type="button" class="export-button" id="export-button">
-                                            <i class="fas fa-file-export" alt=""></i>Export
-                                        </button>
-                                    </a>
-                                    <button type="button" class="exit-button" id="cancelButton99">
-                                        <i class="fas fa-sign-out-alt" alt=""></i>Exit
-                                    </button>
-                                    <a href="" style="text-decoration: none;">
-                                        <button type="button" class="bs-btn">
-                                            <i class="fas fa-trash-alt"></i>Trash
-                                        </button>
-                                    </a>
-                                    <a href="" style="text-decoration: none;">
-                                        <button type="button" class="bs-btn"><i class="fas fa-undo-alt"></i>Reverse
-                                        </button>
-                                    </a>
-                                    <a href="#" style="text-decoration: none;" class="toggle-link"
-                                        id="tm-search-button">
-                                        <button type="button" class="search-button">
-                                            <i class="fas fa-binoculars"></i> Search
-                                        </button>
-                                    </a>
+
+                 <!-- Window Data Entry Transaction Master-->
+                <div class="movableDiv master-window" id="movableDiv99">
+                    <button type="button" class="mw-close" id="closeButton99">&times;</button>
+                    <div class="mw-container">
+                       
+                            <fieldset class="mw-fieldset">
+                                <legend class="mw-legend">Transaction Master</legend>
+                                <!--Toolbar-->
+                                <div class="mw-button-row">
+                                    <a href="#"><button type="button" class="new-button" id="tm-new-transaction-button"><i class="fas fa-plus" alt=""></i>New</button></a>
+                                    <a href="#"><button type="button" class="edit-button" id=""><i class="fas fa-edit" alt=""></i>Edit </button></a>
+                                    <a href="#"><button type="button" class="delete-button" id=""><i class="fas fa-trash-alt"></i>Delete</button></a>
+                                    <a href="#"><button type="button" class="copy-button" id=""><i class="fas fa-copy"></i>Copy</button></a>
+                                    <a href="#"><button type="button" class="print-button" id="print-button"><i class="fas fa-print" alt=""></i>Print</button></a>
+                                    <a href="#"><button type="button" class="export-button" id="export-button"><i class="fas fa-file-export" alt=""></i>Export</button></a>
+                                    <a href="#"><button type="button" class="cancel-button" id="cancelButton99"><i class="fas fa-sign-out-alt" alt=""></i>Exit</button></a>
+                                    <a href="#"><button type="button" class="trash-button"><i class="fas fa-trash-alt"></i>Trash</button></a>
+                                    <a href="#"><button type="button" class="reverse-button"><i class="fas fa-undo-alt"></i>Reverse</button></a>
+                                    <a href="#" class="toggle-link" id="tm-search-button"><button type="button" class="search-button"><i class="fas fa-binoculars"></i> Search</button></a>
                                 </div>
 
-                                <div class="tm-table-section" style="display: flex;">
-                                    <!-- Left Panel -->
+                                 <!-- Table (left)  +  Search (right) in ONE flex row -->
+                                <div class="mw-table-section">
+                                
+                                    <!-- Left Panel: table form -->
+                                    <form action="" id="" class="mw-table-form">
                                     <fieldset>
-                                        <div class="tm-table-container">
-                                            <div id="tmTableLoading" class="tm-table-loading" aria-live="polite"
+                                        <div class="mw-table-container">
+                                            <div id="tmTableLoading" class="mw-table-loading" aria-live="polite"
                                                 aria-hidden="true">
-                                                <span class="tm-loading-spinner"></span>Loading vouchers...
+                                                <span class="mw-loading-spinner"></span>Loading vouchers...
                                             </div>
-                                            <table class="tm-table" id="TMTablevalues">
+                                            <table class="highlight-table" id="TMTablevalues">
                                                 <thead>
                                                     <tr>
                                                         <th>S.NO</th>
@@ -12158,152 +12137,127 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="18">&nbsp;</td>
-                                                    </tr>
+                                                    <tr><td colspan="18">&nbsp;</td> </tr>
+                                                    <tr><td colspan="18">&nbsp;</td></tr>
+                                                    <tr><td colspan="18">&nbsp;</td></tr>
+                                                    <tr><td colspan="18">&nbsp;</td></tr>
+                                                    <tr><td colspan="18">&nbsp;</td></tr>
+                                                    <tr><td colspan="18">&nbsp;</td></tr>
+                                                    <tr><td colspan="18">&nbsp;</td></tr>
+                                                    <tr><td colspan="18">&nbsp;</td></tr>
+                                                    <tr><td colspan="18">&nbsp;</td></tr>
+                                                    <tr><td colspan="18">&nbsp;</td></tr>
                                                 </tbody>
                                             </table>
                                             <p id="tmError" style="color: red;"></p>
                                         </div>
-                                        <div id="tmPagination" class="tm-pagination" aria-live="polite">
-                                            <button type="button" id="tmPreviousPage" class="tm-page-arrow" disabled
-                                                aria-label="Previous page">‹</button>
+                                        <div id="tmPagination" class="mw-pagination" aria-live="polite">
+                                            <button type="button" id="tmPreviousPage" class="mw-page-arrow" disabled aria-label="Previous page">&lsaquo;</button>
                                             <span>Page</span>
-                                            <select id="tmPageSelect" disabled aria-label="Page"></select>
+                                            <select id="tmPageSelect" class="mw-page-select" disabled aria-label="Page"></select>
                                             <span id="tmPageCount">/ 0</span>
-                                            <button type="button" id="tmNextPage" class="tm-page-arrow" disabled
-                                                aria-label="Next page">›</button>
+                                            <button type="button" id="tmNextPage" class="mw-page-arrow" disabled aria-label="Next page">&rsaquo;</button>
                                             <span id="tmPageStatus">No results</span>
                                             <label for="tmRowsPerPage">Rows:</label>
-                                            <select id="tmRowsPerPage" aria-label="Rows per page">
+                                            <select id="tmRowsPerPage" class="mw-rows-select" aria-label="Rows per page">
                                                 <option value="100">100</option>
                                                 <option value="200" selected>200</option>
                                                 <option value="500">500</option>
                                             </select>
                                         </div>
                                     </fieldset>
-                                </div>
-                            </fieldset>
-                        </form>
-                        <!-- Right Panel - Search Form -->
-                        <div id="tm-search" class="content" style="display: none;">
-                            <fieldset class="tm-fieldset">
-                                <legend class="tm-legend">Search</legend>
+                                </form>
+                                
+                            
+                        
+                        <!-- RIGHT: search panel (hidden until Search is clicked) -->
+                        <div id="tm-search" class="mw-search">
+                            <fieldset class="mw-fieldset">
+                                <legend class="mw-legend">Search</legend>
                                 <!-- Search form -->
                                 <form id="tmsearchForm" class="">
-                                    <div class="tm-form-style-horizontal3">
-                                        <div class="tm-form-style-horizontal3">
+                                    <div class="mw-form-row">
+                                        <div>
                                             <label for="">Date From</label>
                                             <input type="checkbox" name="" id="TMCheckbox">
-                                            <input type="date" class="start-date-local" name="TMDateFrom"
+                                            <input type="date" class="mw-date start-date-local" name="TMDateFrom"
                                                 id="TMDateFrom" style="pointer-events: none; color: gray;">
                                         </div>
                                         <div>
                                             <label for="">Date To</label>
-                                            <input type="date" class="end-date-local" name="TMDateTo" id="TMDateTo"
+                                            <input type="date" class="mw-date end-date-local" name="TMDateTo" id="TMDateTo"
                                                 style="pointer-events: none; color: gray;">
                                         </div>
                                     </div>
-                                    <div class="tm-form-style-horizontal3">
+                                    <div class="mw-form-row">
                                         <div>
                                             <label for="">Voucher No</label>
-                                            <input type="text" class="tm-text" id="searchInput" name="voucherNoTrans">
+                                            <input type="text" class="mw-text" id="searchInput" name="voucherNoTrans">
                                         </div>
                                         <div>
                                             <label for="">Type</label>
-                                            <select name="DWSelect" class="tm-select" id="">
+                                            <select name="DWSelect" class="mw-select" id="">
                                                 <option value="">All</option>
                                                 <option value="Deposit">Deposit</option>
                                                 <option value="Withdraw">Withdraw</option>
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="tm-form-style-horizontal3">
+                                    <div class="mw-form-row">
                                         <div>
                                             <label for="">Entered By</label>
-                                            <input type="text" class="tm-text" name="enterByTrans" id="">
+                                            <input type="text" class="mw-text" name="enterByTrans" id="">
                                         </div>
                                         <div>
                                             <label for="">Remarks</label>
-                                            <input type="text" class="tm-text" name="remarksTrans" id="">
+                                            <input type="text" class="mw-text" name="remarksTrans" id="">
                                         </div>
                                     </div>
+                                    
                                     <div>
-                                        <label for="">Amount</label>
-                                        <div class="tm-amount-fields">
-                                            <select name="amountRange" id="">
+                                            <label for="">Amount</label>
+                                            <div class="mw-amount-fields">
+                                                <select name="amountRange" id="">
                                                 <option value="=">=</option>
-                                                <option value="<>">
-                                                    <>
-                                                </option>
-                                                <option value=">">></option>
-                                                <option value="<">
-                                                    < </option>
-                                                <option value=">=">>=</option>
-                                                <option value="<=">
-                                                    <= </option>
-                                            </select>
-                                            <input type="text" class="tm-text" name="amountTrans" id="">
+                                                <option value="<>">&ne;</option>
+                                                <option value="<">&lt;</option>
+                                                <option value=">">&gt;</option>
+                                                <option value="<=">&le;</option>
+                                                <option value=">=">&ge;</option>
+                                                </select>
+                                                <input type="text" class="mw-text" name="amountTrans" id="">
                                         </div>
-                                    </div>
-                                    <div class="tm-form-style-horizontal3">
                                         <div>
-                                            <input type="checkbox" id="TMShowLog" name="showEntryLogTrans" id=""
-                                                checked>
+                                            
+                                    <div class="mw-form-row">
+                                        <div>
+                                            <input type="checkbox" class="mw-checkbox" id="TMShowLog" name="showEntryLogTrans"  checked>
                                             <label for="">Show Entry Log</label>
                                         </div>
-                                        <div class="tm-suggestion-field">
+                                        <div class="mw-suggestion-field">
                                             <label for="">Doc Class</label>
-                                            <input type="text" class="benchods" name="docClassTrans"
+                                            <input type="text" class="benchods mw-text" name="docClassTrans"
                                                 id="doc-class-transaction-master-search"
                                                 placeholder="Type or click to get list">
-                                            <div id="docClassesListforTransactionMasterSearch" class="suggestions-list2"
-                                                style="display: none;"></div>
+                                            <div id="docClassesListforTransactionMasterSearch" class="mw-suggestions" style="display: none;"></div>
                                         </div>
                                     </div>
-                                    <fieldset class="tm-fieldset">
-                                        <legend class="tm-legend">Details Part Contains</legend>
-                                        <div class="tm-form-style-horizontal3">
-                                            <div class="tm-suggestion-field">
+                                    <fieldset class="mw-fieldset">
+                                        <legend class="mw-legend">Details Part Contains</legend>
+                                        <div class="mw-form-row">
+                                            <div class="mw-suggestion-field">
                                                 <label for="">Ledger</label>
-                                                <input type="text" class="tm-text" name="ledgerTrans"
-                                                    id="DE-TVM-searchledger" placeholder="Type or click to Get List">
-                                                <div id="LedgerListForDETVMsearchDIV" class="suggestions-list2"></div>
+                                                <input type="text" class="mw-text" name="ledgerTrans"
+                                                    id="DE-TVM-searchledger" placeholder="Type or click to get list">
+                                                <div id="LedgerListForDETVMsearchDIV" class="mw-suggestions" style="display: none;"></div>
                                             </div>
                                             <div>
                                                 <label for="">Sub Ledger</label>
-                                                <input type="text" class="tm-text" name="subLedgerTrans" id="">
+                                                <input type="text" class="mw-text" name="subLedgerTrans" id="">
                                             </div>
                                             <div>
                                                 <label for="">A/c Type</label>
-                                                <select name="LSSelect" class="tm-select" id="">
+                                                <select name="LSSelect" class="mw-select" id="">
                                                     <option value="">All</option>
                                                     <option value="Loan">Loan</option>
                                                     <option value="Saving">Saving</option>
@@ -12311,14 +12265,15 @@
                                             </div>
                                         </div>
                                     </fieldset>
-                                    <div class="tm-button-row">
-                                        <button type="submit" class="tm-button" id="">Go</button>
-                                        <button type="reset" class="tm-button" id="reset-button">Reset</button>
+                                    <div class="mw-button-row mw-search-actions">
+                                       <div><button type="submit" class="mw-button" id="">Go</button></div> 
+                                        <div><button type="reset" class="mw-button" id="reset-button">Reset</button></div>
                                     </div>
                                 </form>
                             </fieldset>
                         </div>
                     </div>
+                </fieldset>
                 </div>
 
                 <!--Receipt Voucher-->
@@ -42883,51 +42838,6 @@
 
 
 
-
-                    <!-- <script>
-        // Minimal BS data (example, needs full dataset for full range)
-        const bsData = {
-            2081: [30, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30], // Example values
-            2082: [31, 31, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
-            // ... include 2000–2090 for production
-        };
-
-        // Function: Convert AD to BS
-        function adToBs(adDate) {
-            // Reference date: 1944-04-13 AD = 2000-01-01 BS
-            const refAD = new Date(1944, 3, 13);
-            let days = Math.floor((adDate - refAD) / (1000 * 60 * 60 * 24));
-
-            let bsYear = 2000;
-            let bsMonth = 1;
-            let bsDay = 1;
-
-            while (days > 0) {
-                const daysInMonth = bsData[bsYear][bsMonth - 1];
-                if (days < daysInMonth) {
-                    bsDay += days;
-                    days = 0;
-                } else {
-                    days -= daysInMonth;
-                    bsMonth++;
-                    if (bsMonth > 12) {
-                        bsYear++;
-                        bsMonth = 1;
-                    }
-                }
-            }
-
-            return { year: bsYear, month: bsMonth, day: bsDay };
-        }
-
-        // Get today in AD
-        const todayAD = new Date();
-        const todayBS = adToBs(todayAD);
-
-        // Display
-        document.getElementById("current-bs-date").textContent =
-            `${todayBS.year}-${String(todayBS.month).padStart(2, '0')}-${String(todayBS.day).padStart(2, '0')} (BS)`;
-    </script> -->
 
 
                     <!--<script>

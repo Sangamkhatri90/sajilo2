@@ -2024,6 +2024,12 @@ document.getElementById("jvSearchForm").addEventListener("submit", function (eve
     journalVoucherPageNavigation = false;
     journalVoucherTotalRows = 0;
 
+    const loading = document.getElementById("JVTablevalues");
+    const error = document.getElementById("dejvError");
+    loading?.classList.add("is-visible");
+    loading?.setAttribute("aria-hidden", "false");
+    if (error) error.textContent = "";
+
     const formData = new FormData(event.target);
     const data = Object.fromEntries(formData);
     data.page = journalVoucherPage;

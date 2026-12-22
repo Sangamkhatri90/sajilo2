@@ -4869,7 +4869,15 @@ app.get("/fetchMenuNames", (req, res) => {
 app.post("/change-password", (req, res) => {
   const { username, oldPassword, newPassword, confirmPassword } = req.body;
 
-  if (!username) {
+  if (
+    !username ||
+    !oldPassword ||
+    !newPassword ||
+    !confirmPassword ||
+    !oldPassword.trim() ||
+    !newPassword.trim() ||
+    !confirmPassword.trim()
+  ) {
     return res
       .status(400)
       .json({ success: false, message: "All fields are required." });
@@ -30704,31 +30712,25 @@ app.post("/api/selectbsdateusingAddate", (req, res) => {
     return res.status(400).json({ error: "Missing AD date" });
   }
 
-  sql.query(conn, 'SELECT TOP 1 DateType FROM dbo.tbSystemSettings', (settingsError, settingsRows) => {
-    if (settingsError) {
-      console.error('Error fetching DateType:', settingsError);
-      return res.status(500).json({ error: 'Unable to read date settings' });
-    }
-
-    const dateType = String(settingsRows?.[0]?.DateType || 'AD').trim().toUpperCase();
-    if (dateType !== 'LD') {
-      return res.json({ dateType: 'AD', adDate: nowAD });
-    }
-
-    sql.query(connectionString, `
+  sql.query(conn, `
+    SELECT TOP 1 settings.DateType, localDate.M_Miti
+    FROM dbo.tbSystemSettings settings
+    OUTER APPLY (
       SELECT TOP 1 M_Miti
-      FROM dbo.tbLocalDate
+      FROM SAJILODB.dbo.tbLocalDate
       WHERE CONVERT(date, M_date) = CONVERT(date, ?)
-    `, [nowAD], (dateError, result) => {
-      if (dateError) {
-        console.error('Error fetching BS date:', dateError);
-        return res.status(500).json({ error: 'Unable to convert the date to BS' });
-      }
-      if (!result?.length) {
-        return res.status(404).json({ error: 'No matching BS date found' });
-      }
-      return res.json({ dateType: 'LD', bsDate: result[0].M_Miti });
-    });
+    ) localDate
+  `, [nowAD], (error, rows) => {
+    if (error) {
+      console.error('Error fetching current date:', error);
+      return res.status(500).json({ error: 'Unable to fetch current date' });
+    }
+
+    const row = rows?.[0] || {};
+    const dateType = String(row.DateType || 'AD').trim().toUpperCase();
+    if (dateType !== 'LD') return res.json({ dateType: 'AD', adDate: nowAD });
+    if (!row.M_Miti) return res.status(404).json({ error: 'No matching BS date found' });
+    return res.json({ dateType: 'LD', bsDate: row.M_Miti });
   });
 });
 
