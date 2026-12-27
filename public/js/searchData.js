@@ -2023,6 +2023,7 @@ document.getElementById("jvSearchForm").addEventListener("submit", function (eve
     if (!journalVoucherPageNavigation) journalVoucherPage = 1;
     journalVoucherPageNavigation = false;
     journalVoucherTotalRows = 0;
+    document.getElementById("jvRowsPerPage")?.setAttribute("disabled", "disabled");
 
     const loading = document.getElementById("JVTablevalues");
     const error = document.getElementById("dejvError");
@@ -2182,6 +2183,7 @@ document.getElementById("jvSearchForm").addEventListener("submit", function (eve
             const next = document.getElementById("jvNextPage");
             const pageSelect = document.getElementById("jvPageSelect");
             const pageCountLabel = document.getElementById("jvPageCount");
+            const rowsPerPage = document.getElementById("jvRowsPerPage");
             if (pageStatus) pageStatus.textContent = journalVoucherTotalRows
                 ? `${((journalVoucherPage - 1) * journalVoucherPageSize) + 1}-${Math.min(journalVoucherPage * journalVoucherPageSize, journalVoucherTotalRows)} of ${journalVoucherTotalRows}`
                 : "No results";
@@ -2199,6 +2201,7 @@ document.getElementById("jvSearchForm").addEventListener("submit", function (eve
                 }
                 pageSelect.disabled = !journalVoucherTotalRows;
             }
+            if (rowsPerPage) rowsPerPage.disabled = !journalVoucherTotalRows;
             window.dispatchEvent(new CustomEvent('journal-voucher-search-finished'));
         });
 });
@@ -2226,6 +2229,7 @@ document.getElementById("jvPageSelect")?.addEventListener("change", event => {
 
 document.getElementById("jvRowsPerPage")?.addEventListener("change", event => {
     journalVoucherPageSize = parseInt(event.target.value, 10) || 200;
+    if (!journalVoucherTotalRows) return;
     journalVoucherPage = 1;
     journalVoucherPageNavigation = true;
     document.getElementById("jvSearchForm").requestSubmit();
@@ -2239,6 +2243,28 @@ let transactionVoucherPage = 1;
 let transactionVoucherPageSize = 200;
 let transactionVoucherPageNavigation = false;
 let transactionVoucherTotalRows = 0;
+const transactionLoadingOverlay = document.getElementById("tmLoadingOverlay");
+const transactionLoadingBar = transactionLoadingOverlay?.querySelector(".tm-loading-bar");
+const transactionLoadingPercent = transactionLoadingOverlay?.querySelector(".tm-loading-percent");
+const setTransactionLoading = value => {
+    if (!transactionLoadingOverlay || !transactionLoadingBar || !transactionLoadingPercent) return;
+    clearInterval(setTransactionLoading.timer);
+    if (value) {
+        let progress = 8;
+        transactionLoadingOverlay.style.display = "flex";
+        transactionLoadingPercent.textContent = "8%";
+        transactionLoadingBar.style.width = "8%";
+        setTransactionLoading.timer = setInterval(() => {
+            progress = Math.min(88, progress + 4);
+            transactionLoadingPercent.textContent = `${progress}%`;
+            transactionLoadingBar.style.width = `${progress}%`;
+        }, 160);
+    } else if (transactionLoadingOverlay) {
+        transactionLoadingPercent.textContent = "100%";
+        transactionLoadingBar.style.width = "100%";
+        setTimeout(() => { transactionLoadingOverlay.style.display = "none"; }, 120);
+    }
+};
 
 document.getElementById("tmsearchForm").addEventListener("submit", function (event) {
     event.preventDefault();
@@ -2246,10 +2272,9 @@ document.getElementById("tmsearchForm").addEventListener("submit", function (eve
     if (!transactionVoucherPageNavigation) transactionVoucherPage = 1;
     transactionVoucherPageNavigation = false;
     transactionVoucherTotalRows = 0;
-    const loading = document.getElementById("tmTableLoading");
+    document.getElementById("tmRowsPerPage")?.setAttribute("disabled", "disabled");
     const error = document.getElementById("tmError");
-    loading?.classList.add("is-visible");
-    loading?.setAttribute("aria-hidden", "false");
+    setTransactionLoading(true);
     if (error) error.textContent = "";
 
     const formData = new FormData(event.target);
@@ -2393,14 +2418,14 @@ document.getElementById("tmsearchForm").addEventListener("submit", function (eve
             if (error) error.textContent = err.message || "Unable to load voucher results.";
         })
         .finally(() => {
-            loading?.classList.remove("is-visible");
-            loading?.setAttribute("aria-hidden", "true");
+            setTransactionLoading(false);
             const pageCount = Math.max(1, Math.ceil(transactionVoucherTotalRows / transactionVoucherPageSize));
             const pageStatus = document.getElementById("tmPageStatus");
             const previous = document.getElementById("tmPreviousPage");
             const next = document.getElementById("tmNextPage");
             const pageSelect = document.getElementById("tmPageSelect");
             const pageCountLabel = document.getElementById("tmPageCount");
+            const rowsPerPage = document.getElementById("tmRowsPerPage");
             if (pageStatus) pageStatus.textContent = transactionVoucherTotalRows
                 ? `${((transactionVoucherPage - 1) * transactionVoucherPageSize) + 1}-${Math.min(transactionVoucherPage * transactionVoucherPageSize, transactionVoucherTotalRows)} of ${transactionVoucherTotalRows}`
                 : "No results";
@@ -2418,6 +2443,7 @@ document.getElementById("tmsearchForm").addEventListener("submit", function (eve
                 }
                 pageSelect.disabled = !transactionVoucherTotalRows;
             }
+            if (rowsPerPage) rowsPerPage.disabled = !transactionVoucherTotalRows;
         });
 });
 
@@ -2443,18 +2469,53 @@ document.getElementById("tmPageSelect")?.addEventListener("change", event => {
 
 document.getElementById("tmRowsPerPage")?.addEventListener("change", event => {
     transactionVoucherPageSize = parseInt(event.target.value, 10) || 200;
+    if (!transactionVoucherTotalRows) return;
     transactionVoucherPage = 1;
     transactionVoucherPageNavigation = true;
     document.getElementById("tmsearchForm").requestSubmit();
 });
 
 //receipt voucher search
+let receiptVoucherPage = 1;
+let receiptVoucherPageSize = 200;
+let receiptVoucherPageNavigation = false;
+let receiptVoucherTotalRows = 0;
+const receiptLoadingOverlay = document.getElementById("dervmLoadingOverlay");
+const receiptLoadingBar = receiptLoadingOverlay?.querySelector(".dervm-loading-bar");
+const receiptLoadingPercent = receiptLoadingOverlay?.querySelector(".dervm-loading-percent");
+const setReceiptLoading = value => {
+    if (!receiptLoadingOverlay || !receiptLoadingBar || !receiptLoadingPercent) return;
+    clearInterval(setReceiptLoading.timer);
+    if (value) {
+        let progress = 8;
+        receiptLoadingOverlay.style.display = "flex";
+        receiptLoadingPercent.textContent = "8%";
+        receiptLoadingBar.style.width = "8%";
+        setReceiptLoading.timer = setInterval(() => {
+            progress = Math.min(88, progress + 4);
+            receiptLoadingPercent.textContent = `${progress}%`;
+            receiptLoadingBar.style.width = `${progress}%`;
+        }, 160);
+    } else {
+        receiptLoadingPercent.textContent = "100%";
+        receiptLoadingBar.style.width = "100%";
+        setTimeout(() => { receiptLoadingOverlay.style.display = "none"; }, 120);
+    }
+};
 
 document.getElementById("rvsearchForm").addEventListener("submit", function (event) {
     event.preventDefault();
 
+    if (!receiptVoucherPageNavigation) receiptVoucherPage = 1;
+    receiptVoucherPageNavigation = false;
+    receiptVoucherTotalRows = 0;
+    document.getElementById("dervmRowsPerPage")?.setAttribute("disabled", "disabled");
+    setReceiptLoading(true);
+
     const formData = new FormData(event.target);
     const data = Object.fromEntries(formData);
+    data.page = receiptVoucherPage;
+    data.pageSize = receiptVoucherPageSize;
 
     fetch("/search-receipt-voucher", {
         method: "POST",
@@ -2462,10 +2523,12 @@ document.getElementById("rvsearchForm").addEventListener("submit", function (eve
         body: JSON.stringify(data),
     })
         .then(response => response.json())
-        .then(results => {
+        .then(payload => {
+            receiptVoucherPage = Number(payload?.page) || receiptVoucherPage;
+            receiptVoucherTotalRows = Number(payload?.totalRows) || 0;
+            const results = payload?.results;
             if (!Array.isArray(results)) {
-                console.error("Expected an array but got:", results);
-                return;
+                throw new Error(payload?.error || "Unable to load voucher results.");
             }
 
             const checkbox = document.getElementById("RVShowEntryLog");
@@ -2524,7 +2587,7 @@ document.getElementById("rvsearchForm").addEventListener("submit", function (eve
                 if (checkbox.checked) {
                     // ✅ Show full log columns
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${((receiptVoucherPage - 1) * receiptVoucherPageSize) + index + 1}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${row.TotalCrAmount}</td>
@@ -2544,7 +2607,7 @@ document.getElementById("rvsearchForm").addEventListener("submit", function (eve
                 } else {
                     // ✅ Simpler row
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${((receiptVoucherPage - 1) * receiptVoucherPageSize) + index + 1}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${row.TotalCrAmount}</td>
@@ -2577,20 +2640,109 @@ document.getElementById("rvsearchForm").addEventListener("submit", function (eve
 
             tbody.appendChild(totalRow);
         })
-        .catch(err => console.error("Error fetching results:", err))
-        .finally(() => window.dispatchEvent(new CustomEvent('receipt-voucher-search-finished')));
+        .catch(err => {
+            console.error("Error fetching results:", err);
+            const error = document.getElementById("dervmerror");
+            if (error) error.textContent = err.message || "Unable to load voucher results.";
+        })
+        .finally(() => {
+            setReceiptLoading(false);
+            const pageCount = Math.max(1, Math.ceil(receiptVoucherTotalRows / receiptVoucherPageSize));
+            const pageStatus = document.getElementById("dervmPageStatus");
+            const previous = document.getElementById("dervmPreviousPage");
+            const next = document.getElementById("dervmNextPage");
+            const pageSelect = document.getElementById("dervmPageSelect");
+            const pageCountLabel = document.getElementById("dervmPageCount");
+            const rowsPerPage = document.getElementById("dervmRowsPerPage");
+            if (pageStatus) pageStatus.textContent = receiptVoucherTotalRows ? `${((receiptVoucherPage - 1) * receiptVoucherPageSize) + 1}-${Math.min(receiptVoucherPage * receiptVoucherPageSize, receiptVoucherTotalRows)} of ${receiptVoucherTotalRows}` : "No results";
+            if (previous) previous.disabled = receiptVoucherPage <= 1 || !receiptVoucherTotalRows;
+            if (next) next.disabled = receiptVoucherPage >= pageCount || !receiptVoucherTotalRows;
+            if (pageCountLabel) pageCountLabel.textContent = `/ ${receiptVoucherTotalRows ? pageCount : 0}`;
+            if (pageSelect) {
+                pageSelect.innerHTML = '';
+                for (let pageNumber = 1; pageNumber <= pageCount && receiptVoucherTotalRows; pageNumber++) {
+                    const option = document.createElement("option");
+                    option.value = pageNumber;
+                    option.textContent = pageNumber;
+                    option.selected = pageNumber === receiptVoucherPage;
+                    pageSelect.appendChild(option);
+                }
+                pageSelect.disabled = !receiptVoucherTotalRows;
+            }
+            if (rowsPerPage) rowsPerPage.disabled = !receiptVoucherTotalRows;
+            window.dispatchEvent(new CustomEvent('receipt-voucher-search-finished'));
+        });
+});
+
+document.getElementById("dervmPreviousPage")?.addEventListener("click", () => {
+    if (receiptVoucherPage <= 1) return;
+    receiptVoucherPage--;
+    receiptVoucherPageNavigation = true;
+    document.getElementById("rvsearchForm").requestSubmit();
+});
+document.getElementById("dervmNextPage")?.addEventListener("click", () => {
+    receiptVoucherPage++;
+    receiptVoucherPageNavigation = true;
+    document.getElementById("rvsearchForm").requestSubmit();
+});
+document.getElementById("dervmPageSelect")?.addEventListener("change", event => {
+    const requestedPage = parseInt(event.target.value, 10);
+    if (!requestedPage || requestedPage === receiptVoucherPage) return;
+    receiptVoucherPage = requestedPage;
+    receiptVoucherPageNavigation = true;
+    document.getElementById("rvsearchForm").requestSubmit();
+});
+document.getElementById("dervmRowsPerPage")?.addEventListener("change", event => {
+    receiptVoucherPageSize = parseInt(event.target.value, 10) || 200;
+    if (!receiptVoucherTotalRows) return;
+    receiptVoucherPage = 1;
+    receiptVoucherPageNavigation = true;
+    document.getElementById("rvsearchForm").requestSubmit();
 });
 
 
 
 //Payment voucher
+let paymentVoucherPage = 1;
+let paymentVoucherPageSize = 200;
+let paymentVoucherPageNavigation = false;
+let paymentVoucherTotalRows = 0;
+const paymentLoadingOverlay = document.getElementById("depvmLoadingOverlay");
+const paymentLoadingBar = paymentLoadingOverlay?.querySelector(".pvm-loading-bar");
+const paymentLoadingPercent = paymentLoadingOverlay?.querySelector(".pvm-loading-percent");
+const setPaymentLoading = value => {
+    if (!paymentLoadingOverlay || !paymentLoadingBar || !paymentLoadingPercent) return;
+    clearInterval(setPaymentLoading.timer);
+    if (value) {
+        let progress = 8;
+        paymentLoadingOverlay.style.display = "flex";
+        paymentLoadingPercent.textContent = "8%";
+        paymentLoadingBar.style.width = "8%";
+        setPaymentLoading.timer = setInterval(() => {
+            progress = Math.min(88, progress + 4);
+            paymentLoadingPercent.textContent = `${progress}%`;
+            paymentLoadingBar.style.width = `${progress}%`;
+        }, 160);
+    } else {
+        paymentLoadingPercent.textContent = "100%";
+        paymentLoadingBar.style.width = "100%";
+        setTimeout(() => { paymentLoadingOverlay.style.display = "none"; }, 120);
+    }
+};
 
 document.getElementById("pvmsearchForm").addEventListener("submit", function (event) {
     event.preventDefault();
-    window.dispatchEvent(new CustomEvent('payment-voucher-search-start'));
+
+    if (!paymentVoucherPageNavigation) paymentVoucherPage = 1;
+    paymentVoucherPageNavigation = false;
+    paymentVoucherTotalRows = 0;
+    document.getElementById("depvmRowsPerPage")?.setAttribute("disabled", "disabled");
+    setPaymentLoading(true);
 
     const formData = new FormData(event.target);
     const data = Object.fromEntries(formData);
+    data.page = paymentVoucherPage;
+    data.pageSize = paymentVoucherPageSize;
 
     fetch("/search-payment-voucher", {
         method: "POST",
@@ -2598,10 +2750,12 @@ document.getElementById("pvmsearchForm").addEventListener("submit", function (ev
         body: JSON.stringify(data),
     })
         .then(response => response.json())
-        .then(results => {
+        .then(payload => {
+            paymentVoucherPage = Number(payload?.page) || paymentVoucherPage;
+            paymentVoucherTotalRows = Number(payload?.totalRows) || 0;
+            const results = payload?.results;
             if (!Array.isArray(results)) {
-                console.error("Expected an array but got:", results);
-                return;
+                throw new Error(payload?.error || "Unable to load voucher results.");
             }
 
             const checkbox = document.getElementById("PVMShowEntry");
@@ -2660,7 +2814,7 @@ document.getElementById("pvmsearchForm").addEventListener("submit", function (ev
                 if (checkbox.checked) {
                     // ✅ Show full log columns
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${((paymentVoucherPage - 1) * paymentVoucherPageSize) + index + 1}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${row.TotalDrAmount}</td>
@@ -2680,7 +2834,7 @@ document.getElementById("pvmsearchForm").addEventListener("submit", function (ev
                 } else {
                     // ✅ Simpler row
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${((paymentVoucherPage - 1) * paymentVoucherPageSize) + index + 1}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${row.TotalDrAmount}</td>
@@ -2713,8 +2867,64 @@ document.getElementById("pvmsearchForm").addEventListener("submit", function (ev
 
             tbody.appendChild(totalRow);
         })
-        .catch(err => console.error("Error fetching results:", err))
-        .finally(() => window.dispatchEvent(new CustomEvent('payment-voucher-search-finished')));
+        .catch(err => {
+            console.error("Error fetching results:", err);
+            const error = document.getElementById("depvmError");
+            if (error) error.textContent = err.message || "Unable to load voucher results.";
+        })
+        .finally(() => {
+            setPaymentLoading(false);
+            const pageCount = Math.max(1, Math.ceil(paymentVoucherTotalRows / paymentVoucherPageSize));
+            const pageStatus = document.getElementById("depvmPageStatus");
+            const previous = document.getElementById("depvmPreviousPage");
+            const next = document.getElementById("depvmNextPage");
+            const pageSelect = document.getElementById("depvmPageSelect");
+            const pageCountLabel = document.getElementById("depvmPageCount");
+            const rowsPerPage = document.getElementById("depvmRowsPerPage");
+            if (pageStatus) pageStatus.textContent = paymentVoucherTotalRows ? `${((paymentVoucherPage - 1) * paymentVoucherPageSize) + 1}-${Math.min(paymentVoucherPage * paymentVoucherPageSize, paymentVoucherTotalRows)} of ${paymentVoucherTotalRows}` : "No results";
+            if (previous) previous.disabled = paymentVoucherPage <= 1 || !paymentVoucherTotalRows;
+            if (next) next.disabled = paymentVoucherPage >= pageCount || !paymentVoucherTotalRows;
+            if (pageCountLabel) pageCountLabel.textContent = `/ ${paymentVoucherTotalRows ? pageCount : 0}`;
+            if (pageSelect) {
+                pageSelect.innerHTML = '';
+                for (let pageNumber = 1; pageNumber <= pageCount && paymentVoucherTotalRows; pageNumber++) {
+                    const option = document.createElement("option");
+                    option.value = pageNumber;
+                    option.textContent = pageNumber;
+                    option.selected = pageNumber === paymentVoucherPage;
+                    pageSelect.appendChild(option);
+                }
+                pageSelect.disabled = !paymentVoucherTotalRows;
+            }
+            if (rowsPerPage) rowsPerPage.disabled = !paymentVoucherTotalRows;
+            window.dispatchEvent(new CustomEvent('payment-voucher-search-finished'));
+        });
+});
+
+document.getElementById("depvmPreviousPage")?.addEventListener("click", () => {
+    if (paymentVoucherPage <= 1) return;
+    paymentVoucherPage--;
+    paymentVoucherPageNavigation = true;
+    document.getElementById("pvmsearchForm").requestSubmit();
+});
+document.getElementById("depvmNextPage")?.addEventListener("click", () => {
+    paymentVoucherPage++;
+    paymentVoucherPageNavigation = true;
+    document.getElementById("pvmsearchForm").requestSubmit();
+});
+document.getElementById("depvmPageSelect")?.addEventListener("change", event => {
+    const requestedPage = parseInt(event.target.value, 10);
+    if (!requestedPage || requestedPage === paymentVoucherPage) return;
+    paymentVoucherPage = requestedPage;
+    paymentVoucherPageNavigation = true;
+    document.getElementById("pvmsearchForm").requestSubmit();
+});
+document.getElementById("depvmRowsPerPage")?.addEventListener("change", event => {
+    paymentVoucherPageSize = parseInt(event.target.value, 10) || 200;
+    if (!paymentVoucherTotalRows) return;
+    paymentVoucherPage = 1;
+    paymentVoucherPageNavigation = true;
+    document.getElementById("pvmsearchForm").requestSubmit();
 });
 
 

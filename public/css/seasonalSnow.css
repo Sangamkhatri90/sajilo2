@@ -1,0 +1,35 @@
+/*
+ * Seasonal visual effect. Set enabled to false in /js/seasonalSnow.js to turn it off.
+ * This layer never accepts pointer events, so it cannot block forms, menus, or dialogs.
+ */
+#seasonal-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.seasonal-snowflake {
+  position: absolute;
+  top: -2rem;
+  left: var(--snow-left);
+  width: var(--snow-size);
+  height: var(--snow-size);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 5px rgba(220, 240, 255, 0.8);
+  opacity: 0;
+  animation: seasonal-snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+}
+
+@keyframes seasonal-snowfall {
+  0% { transform: translate3d(0, -2rem, 0); opacity: 0; }
+  10% { opacity: var(--snow-opacity); }
+  90% { opacity: var(--snow-opacity); }
+  100% { transform: translate3d(var(--snow-drift), 105vh, 0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #seasonal-snow { display: none; }
+}

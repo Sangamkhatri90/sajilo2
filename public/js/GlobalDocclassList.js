@@ -97,7 +97,7 @@
         }
 
         function positionJournalVoucherDocClassSearchList(inputId, listId, listElement) {
-            if (listId === 'docClassesListforJournalVoucherSearch' || listId === 'docClassesListforBooksCBB') return;
+            if (listElement.closest('.mw-suggestion-field') || listId === 'docClassesListforBooksCBB') return;
             const input = document.getElementById(inputId);
             const searchPanel = document.getElementById('jv-search');
             if (!input || !searchPanel) return;
@@ -141,7 +141,7 @@
             { inputId: 'DEJVMNewDocclass', listId: 'DocClassDEJVMNew' },
             { inputId: 'doc-class-journal-voucher-search', listId: 'docClassesListforJournalVoucherSearch' },
             { inputId: 'doc-class-transaction-master-search', listId: 'docClassesListforTransactionMasterSearch' },
-            { inputId: 'doc-class-receipt-voucher-search', listId: 'DocClassDdocClassesListforReceiptVoucherSearchEJVMNew' },
+            { inputId: 'doc-class-receipt-voucher-search', listId: 'docClassesListforReceiptVoucherSearch' },
             { inputId: 'doc-class-payment-voucher-search', listId: 'docClassesListforPaymentVoucherSearch' },
             { inputId: 'collmastersearchdocclass', listId: 'collmastersearchdocdiv' },
             { inputId: 'docclasslistforsearchdvm', listId: 'docclasslistforsearchdvmdiv' },

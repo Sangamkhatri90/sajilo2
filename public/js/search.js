@@ -1,28 +1,63 @@
-//Receipt Voucher Master
-document.addEventListener("DOMContentLoaded", function () {
-    const searchButton = document.getElementById("rv-search-button");
-    const movableDiv = document.getElementById("movableDiv98");
-    const searchPanel = document.getElementById("rv-search");
+function setupSearchPanel({ searchBtn, panel, container, closeBtn, cancelBtn, openClass }) {
+    const get = (id) => document.getElementById(id);
+    const searchButton = get(searchBtn);
+    const searchPanel = get(panel);
+    const movableDiv = get(container);
 
-    searchButton.addEventListener("click", function (e) {
-        e.preventDefault(); // Prevent default button behavior
+    if (!searchButton || !searchPanel || !movableDiv) {
+        console.warn("setupSearchPanel: missing element", { searchBtn, panel, container });
+        return;
+    }
 
-        // Toggle the search panel visibility
-        if (searchPanel.style.display === "none" || searchPanel.style.display === "") {
-            searchPanel.style.display = "block";
-            movableDiv.style.width = "1490px"; // Expand the movableDiv
-        } else {
-            searchPanel.style.display = "none";
-            movableDiv.style.width = "1013px"; // Restore the original width
-        }
+    searchPanel.style.transition = "all 0.3s ease";
 
-        // Smooth transitions for both the div and panel
-        movableDiv.style.transition = "width 0.3s ease";
-        searchPanel.style.transition = "all 0.3s ease";
+    searchButton.addEventListener("click", (e) => {
+        e.preventDefault();
+        const isHidden = ["", "none"].includes(searchPanel.style.display);
+        searchPanel.style.display = isHidden ? "block" : "none";
+        movableDiv.classList.toggle(openClass, isHidden);
     });
+
+    function close(e) {
+        e.preventDefault();
+        movableDiv.style.display = "none";
+        searchPanel.style.display = "none";
+        movableDiv.classList.remove(openClass);
+    }
+
+    get(closeBtn)?.addEventListener("click", close);
+    get(cancelBtn)?.addEventListener("click", close);
+}
+
+// For forms that follow your jv/tm pattern
+const standard = (prefix, n) => ({
+    searchBtn: `${prefix}-search-button`,
+    panel: `${prefix}-search`,
+    container: `movableDiv${n}`,
+    closeBtn: `closeButton${n}`,
+    cancelBtn: `cancelButton${n}`,
+    openClass: `${prefix}-search-open`,
 });
 
-//Ledger Master
+document.addEventListener("DOMContentLoaded", () => {
+    [
+        standard("jv", 38),
+        standard("tm", 99),
+        standard("rv", 98),
+        standard("pvm",106)
+        // for other divs and forms having different ids 
+        // {
+        //     searchBtn: "financialreportsearchbtn",
+        //     panel: "financailreportsearchform",
+        //     container: "FinancailReportResult",
+        //     closeBtn: "financailreportclosebtn",
+        //     cancelBtn: "financailreportcancelbtn",
+        //     openClass: "financial-report-search-open",
+        // },
+    ].forEach(setupSearchPanel);
+});
+
+
 document.addEventListener("DOMContentLoaded", function () {
 const searchButton = document.getElementById("lm-search-button");
 const movableDiv = document.getElementById("movableDiv88");
@@ -120,39 +155,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     });
 
-//Journal Voucher Master
-document.addEventListener("DOMContentLoaded", function () {
-    const searchButton = document.getElementById("jv-search-button");
-    const movableDiv = document.getElementById("movableDiv38");
-    const searchPanel = document.getElementById("jv-search");
-    const closeButton = document.getElementById("closeButton38");
-    const cancelButton = document.getElementById("cancelButton38");
 
-    function closeJournalVoucher() {
-        movableDiv.style.display = "none";
-        searchPanel.style.display = "none";
-        movableDiv.classList.remove("jv-search-open");
-    }
-    
-    searchButton.addEventListener("click", function (e) {
-        e.preventDefault(); // Prevent default button behavior
-
-        // Toggle the search panel visibility
-        if (searchPanel.style.display === "none" || searchPanel.style.display === "") {
-            searchPanel.style.display = "block";
-            movableDiv.classList.add("jv-search-open");
-        } else {
-            searchPanel.style.display = "none";
-            movableDiv.classList.remove("jv-search-open");
-        }
-
-        // Smooth transition for the search panel
-        searchPanel.style.transition = "all 0.3s ease";
-    });
-
-    closeButton.addEventListener("click", closeJournalVoucher);
-    cancelButton.addEventListener("click", closeJournalVoucher);
-    });
 
 //Member Master
 document.addEventListener("DOMContentLoaded", function () {
@@ -324,29 +327,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     });
 
-    //Payment Voucher Master
-document.addEventListener("DOMContentLoaded", function () {
-    const searchButton = document.getElementById("pvm-search-button");
-    const movableDiv = document.getElementById("movableDiv106");
-    const searchPanel = document.getElementById("pvm-search");
 
-    searchButton.addEventListener("click", function (e) {
-        e.preventDefault(); // Prevent default button behavior
-
-        // Toggle the search panel visibility
-        if (searchPanel.style.display === "none" || searchPanel.style.display === "") {
-            searchPanel.style.display = "block";
-            movableDiv.style.width = "1480px"; // Expand the movableDiv
-        } else {
-            searchPanel.style.display = "none";
-            movableDiv.style.width = "1013px"; // Restore the original width
-        }
-
-        // Smooth transitions for both the div and panel
-        movableDiv.style.transition = "width 0.3s ease";
-        searchPanel.style.transition = "all 0.3s ease";
-    });
-});
 
     //Collection Master
     document.addEventListener("DOMContentLoaded", function () {
@@ -372,38 +353,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-        //Transaction Master
-        document.addEventListener("DOMContentLoaded", function () {
-            const searchButton = document.getElementById("tm-search-button");
-            const movableDiv = document.getElementById("movableDiv99");
-            const searchPanel = document.getElementById("tm-search");
-            const closeButton = document.getElementById("closeButton99");
-            const cancelButton = document.getElementById("cancelButton99");
-
-            function closeTransactionMaster(event) {
-                event.preventDefault();
-                movableDiv.style.display = "none";
-                searchPanel.style.display = "none";
-                movableDiv.classList.remove("tm-search-open");
-            }
         
-            searchButton.addEventListener("click", function (e) {
-                e.preventDefault(); // Prevent default button behavior
-        
-                if (searchPanel.style.display === "none" || searchPanel.style.display === "") {
-                    searchPanel.style.display = "block";
-                    movableDiv.classList.add("tm-search-open");
-                } else {
-                    searchPanel.style.display = "none";
-                    movableDiv.classList.remove("tm-search-open");
-                }
-
-                searchPanel.style.transition = "all 0.3s ease";
-            });
-
-            closeButton.addEventListener("click", closeTransactionMaster);
-            cancelButton.addEventListener("click", closeTransactionMaster);
-        });
 
 //Distribution Master
 document.addEventListener("DOMContentLoaded", function () {

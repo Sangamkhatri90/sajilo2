@@ -25811,8 +25811,14 @@ app.post("/search-receipt-voucher", async (req, res) => {
     RVSubLedger,
     RVSavingorLoan,
     RVDocClass,
-    RVTrash
+    RVTrash,
+    page: requestedPage,
+    pageSize: requestedPageSize
   } = req.body;
+
+  const page = Math.max(1, parseInt(requestedPage, 10) || 1);
+  const pageSize = Math.min(500, Math.max(1, parseInt(requestedPageSize, 10) || 200));
+  const offset = (page - 1) * pageSize;
 
   const useRVDateRange = ['on', '1', 'true'].includes(String(RVUseDateRange || '').toLowerCase());
 
@@ -25855,6 +25861,7 @@ app.post("/search-receipt-voucher", async (req, res) => {
 
     let query = `
       SELECT 
+        COUNT(*) OVER() AS TotalRows,
         m.JournalID,
         m.VoucherNo,
         m.TransType,
@@ -26051,7 +26058,8 @@ sl.SLName,
       params.push(RVAmount);
     }
 
-    const finalQuery = query + joinClauses + fromToFilter;
+    const finalQuery = query + joinClauses + fromToFilter + " ORDER BY m.JournalID DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+    params.push(offset, pageSize);
 
     console.log("Final Query:", finalQuery);
     console.log("Params:", params);
@@ -26061,7 +26069,7 @@ sl.SLName,
         console.error("Database Query Error:", err);
         return res.status(500).json({ error: "Database error" });
       }
-      res.json(rows);
+      res.json({ results: rows, totalRows: rows[0]?.TotalRows || 0, page, pageSize });
     });
   });
 });
@@ -26087,8 +26095,14 @@ app.post("/search-payment-voucher", async (req, res) => {
     PVMSubLedger,
     PVMSavingorLoan,
     PVMDocClass,
-    PVMTrash
+    PVMTrash,
+    page: requestedPage,
+    pageSize: requestedPageSize
   } = req.body;
+
+  const page = Math.max(1, parseInt(requestedPage, 10) || 1);
+  const pageSize = Math.min(500, Math.max(1, parseInt(requestedPageSize, 10) || 200));
+  const offset = (page - 1) * pageSize;
 
   const usePVMDateRange = ['on', '1', 'true'].includes(String(PVMUseDateRange || '').toLowerCase());
 
@@ -26138,6 +26152,7 @@ app.post("/search-payment-voucher", async (req, res) => {
 
     let query = `
       SELECT 
+        COUNT(*) OVER() AS TotalRows,
         m.JournalID,
         m.VoucherNo,
         m.TransType,
@@ -26321,7 +26336,8 @@ sl.SLName,
       params.push(PVMAmount);
     }
 
-    const finalQuery = query + joinClauses + fromToFilter;
+    const finalQuery = query + joinClauses + fromToFilter + " ORDER BY m.JournalID DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+    params.push(offset, pageSize);
 
     console.log("Final Query:", finalQuery);
     console.log("Params:", params);
@@ -26331,7 +26347,7 @@ sl.SLName,
         console.error("Database Query Error:", err);
         return res.status(500).json({ error: "Database error" });
       }
-      res.json(rows);
+      res.json({ results: rows, totalRows: rows[0]?.TotalRows || 0, page, pageSize });
     });
   });
 });

@@ -97,7 +97,7 @@
         }
 
         function positionJournalVoucherLedgerSearchList(inputId, listId, listElement) {
-            if (listId === 'LedgerListForDEJVMsearchDIV') return;
+            if (listElement.closest('.mw-suggestion-field')) return;
             const input = document.getElementById(inputId);
             const searchPanel = document.getElementById('jv-search');
             if (!input || !searchPanel) return;
@@ -137,6 +137,7 @@
             { inputId: 'PostingLedger4', listId: 'PostingLedgerList4' },
             { inputId: 'DE-JVM-searchledger', listId: 'LedgerListForDEJVMsearchDIV' },
             { inputId: 'DE-TVM-searchledger', listId: 'LedgerListForDETVMsearchDIV' },
+            { inputId: 'DE-PVM-searchledger', listId: 'LedgerListForDEPVMsearchDIV' },
             { inputId: 'DE-RPVM-searchledger', listId: 'LedgerListForDERPVMsearchDIV' },
             { inputId: 'VPNUPledgergrp', listId: 'voucherpostingsuggestionDIV' },
             { inputId: 'SSACProfitLoss', listId: 'SSACProfitLossDiv' },
