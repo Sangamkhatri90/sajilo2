@@ -172,10 +172,10 @@
     <link rel="stylesheet" href="/css/interestPosting.css">
     <!-- <link rel="stylesheet" href="/css/mbankVoucherMaster.css"> -->
     <link rel="stylesheet" href="/css/mbankVoucher.css">
-    <link rel="stylesheet" href="/css/shareTransactionVoucher.css">
+    <!-- <link rel="stylesheet" href="/css/shareTransactionVoucher.css"> -->
     <link rel="stylesheet" href="/css/shareTransaction.css">
     <link rel="stylesheet" href="/css/bankReconciliation.css">
-    <link rel="stylesheet" href="/css/collectionChequeMaster.css">
+    <!-- <link rel="stylesheet" href="/css/collectionChequeMaster.css"> -->
     <link rel="stylesheet" href="/css/collectionCheque.css">
     <link rel="stylesheet" href="/css/systemSettings.css">
     <link rel="stylesheet" href="/css/openingBalanceMaster.css">
@@ -7269,7 +7269,7 @@
                         </form>
                     
             <!-- Right Panel - Search Form -->
-            <div id="mvm-search"class="mw-search">
+            <div id="mvm-search" class="mw-search">
                 <fieldset class="mw-fieldset">
                     <legend class="mw-legend">Search</legend>
                     <form id="mvmsearchForm">
@@ -7341,7 +7341,7 @@
                                 </div>
                                 <div>
                                     <label for="">A/c Type</label>
-                                    <select name="" class="mvm-select" id="">
+                                    <select name="" class="mw-select" id="">
                                         <option value="">All</option>
                                         <option value="Saving">Saving</option>
                                         <option value="Loan">Loan</option>
@@ -7383,6 +7383,466 @@
         </div>
         </fieldset>
         </div>
+    </div>
+
+    <!--Window Data Entry Share Transaction Master-->
+    <div class="movableDiv master-window" id="movableDiv116">
+        <button id="closeButton116" class="mw-close">&times;</button>
+        <div class="mw-container">
+            
+                <fieldset class="mw-fieldset">
+                    <legend class="mw-legend">Share Transaction Master</legend>
+                    <div class="mw-button-row">
+                        <a href="#">
+                            <button type="button" class="new-button" id="toggleButton117">
+                                <i class="fas fa-plus" alt=""></i>New
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="edit-button" id="toggleButton175">
+                                <i class="fas fa-edit" alt=""></i>Edit
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="delete-button" id="ShareTransmas-delete-button">
+                                <i class="fas fa-trash-alt"></i>Delete
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="copy-button" id="toggleButton176">
+                                <i class="fas fa-copy"></i>Copy
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="print-button" id="print-button">
+                                <i class="fas fa-print" alt=""></i>Print
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="export-button" id="export-button">
+                                <i class="fas fa-file-export" alt=""></i>Export
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="cancel-button" id="cancelButton116">
+                                    <i class="fas fa-sign-out-alt" alt=""></i>Exit
+                                </button>
+                            </a>
+                        </a>
+                         <a href="#">
+                            <button type="button" class="trash-button">
+                                <i class="fas fa-trash-alt"></i>Trash
+                            </button>
+                        </a>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="reverse-button"><i class="fas fa-undo-alt"></i>Reverse
+                            </button>
+                        </a>
+                        <a href="#" class="toggle-link">
+                            <button type="button" class="search-button" id="stm-search-button">
+                                <i class="fas fa-binoculars"></i> Search
+                            </button>
+                        </a>
+                    </div>
+
+                    <!-- Table (left)  +  Search (right) in ONE flex row -->
+                    <div class="mw-table-section">
+                        <!-- Left Panel -->
+                         <form action="" id="myForm116" class="mw-table-form">
+                        <fieldset>
+                            <div class="mw-table-container">
+                               
+                                 <div id="destmLoadingOverlay"
+                                        style="display:none;position:absolute;inset:0;z-index:9999;background:rgba(255,255,255,.82);align-items:center;justify-content:center;color:#075caf;">
+                                        <div
+                                            style="width:280px;padding:20px 22px;border-radius:10px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);text-align:center;font-weight:600">
+                                            <div style="margin-bottom:12px"><i class="fas fa-spinner fa-spin"></i>
+                                                Loading vouchers</div>
+                                            <div
+                                                style="height:12px;border-radius:8px;background:#d7e6f5;overflow:hidden">
+                                                <div class="tm-loading-bar"
+                                                    style="height:100%;width:8%;background:#218838"></div>
+                                            </div>
+                                            <div class="tm-loading-percent" style="margin-top:9px">8%</div>
+                                        </div>
+                                    </div>
+                                <table class="highlight-table" id="resultstables1">
+                                    <thead class="stm-table-head">
+                                        <tr>
+                                            <th>S.No</th>
+                                            <th>Transaction No.</th>
+                                            <th>Transaction Date</th>
+                                            <th>Account Type</th>
+                                            <th>Account #</th>
+                                            <th>Account Name1</th>
+                                            <th>Total Share</th>
+                                            <th>From</th>
+                                            <th>To</th>
+                                            <th>Transferred A/c#</th>
+                                            <th>Account Name2</th>
+                                            <th>Created By</th>
+                                            <th>Created Date Time</th>
+                                            <th>Modified By</th>
+                                            <th>Modified Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Data rows will be inserted here -->
+
+                                        <!-- Initially 7 empty rows will be here -->
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p id="destmerror" style="color: red;"></p>
+                            </div>
+                            <div id="destmPagination" class="mw-pagination" aria-live="polite">
+                                    <button type="button" id="destmPreviousPage" class="mw-page-arrow" disabled
+                                        aria-label="Previous page">&lsaquo;</button>
+                                    <span>Page</span>
+                                    <select id="destmPageSelect" class="mw-page-select" disabled
+                                        aria-label="Page"></select>
+                                    <span id="destmPageCount">/ 0</span>
+                                    <button type="button" id="destmNextPage" class="mw-page-arrow" disabled
+                                        aria-label="Next page">&rsaquo;</button>
+                                    <span id="destmPageStatus">No results</span>
+                                    <label for="destmRowsPerPage">Rows:</label>
+                                    <select id="destmRowsPerPage" class="mw-rows-select" aria-label="Rows per page">
+                                        <option value="100">100</option>
+                                        <option value="200" selected>200</option>
+                                        <option value="500">500</option>
+                                    </select>
+                                </div>
+                        </fieldset>
+                
+            </form>
+            <!-- Right Panel - Search Form -->
+
+            <div id="stm-search"  class="mw-search">
+                <fieldset class="mw-fieldset">
+                    <legend class="mw-legend">Search</legend>
+                    <form id="stm-searchForm">
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="transactionNo">Transaction No.</label>
+                                <input type="text" class="mw-text" name="transactionNo" id="transactionNo">
+                            </div>
+                            <div>
+                                <label for="accountNo">Account No.</label>
+                                <input type="text" class="mw-text" name="accountNo" id="accountNo">
+                            </div>
+                        </div>
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="dateFrom">Transaction Date From</label>
+                                <input type="checkbox" name="enableDateFrom" id="enableDateFrom">
+                                <input type="date" class="mw-date" name="dateFrom" id="enabledateFrom"
+                                    style="pointer-events: none; color: gray;">
+                            </div>
+                            <div>
+                                <label for="dateTo">Transaction Date To</label>
+                                <input type="date" class="mw-date" name="dateTo" id="enabledateTo"
+                                    style="pointer-events: none; color: gray;">
+                            </div>
+                        </div>
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="transactionType">Transaction Type</label>
+                                <input type="text" class="mw-text" name="transactionType" id="transactionType">
+                            </div>
+                        </div>
+                        <div class="mw-button-row mw-search-actions">
+                            <div>
+                                <button class="mw-button" type="submit">Go</button>
+                            </div>
+                            <div>
+                                <button type="reset" class="mw-button" id="reset-button">Reset</button>
+                            </div>
+                        </div>
+                    </form>
+                </fieldset>
+            </div>
+        </div>
+        </fieldset>
+        </div>
+    </div>
+
+    <!--Window Data Entry Collection Cheque Master-->
+    <div class="movableDiv master-window" id="movableDiv119">
+        <button id="closeButton119" class="mw-close">&times;</button>
+        <div class="mw-container">
+           
+                <fieldset class="mw-fieldset">
+                    <legend class="mw-legend">Collection Cheque Master</legend>
+                    <div class="mw-button-row">
+                        <a href="#">
+                            <button type="button" class="new-button" id="toggleButton120">
+                                <i class="fas fa-plus" alt=""></i>New
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="edit-button" id="toggleButton177">
+                                <i class="fas fa-edit" alt=""></i>Edit
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="delete-button" id="CollChequemas-delete-button">
+                                <i class="fas fa-trash-alt"></i>Delete
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="copy-button" id="toggleButton178">
+                                <i class="fas fa-copy"></i>Copy
+                            </button>
+                        </a>
+                        <a href="">
+                            <button type="button" class="print-button" id="print-button">
+                                <i class="fas fa-print" alt=""></i>Print
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="export-button" id="export-button">
+                                <i class="fas fa-file-export" alt=""></i>Export
+                            </button> </a>
+                            <a href="#">
+                                <button type="button" class="cancel-button" id="cancelButton119">
+                                    <i class="fas fa-sign-out-alt" alt=""></i>Exit
+                                </button>
+                            </a>
+                        <a href="#">
+                            <button type="button" class="trash-button">
+                                <i class="fas fa-trash-alt"></i>Trash
+                            </button>
+                        </a>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="reverse-button"><i class="fas fa-undo-alt"></i>Reverse
+                            </button>
+                        </a>
+                        <a href="#"class="toggle-link">
+                            <button type="button" class="search-button" id="ccm-search-button">
+                                <i class="fas fa-binoculars"></i> Search
+                            </button>
+                        </a>
+                    </div>
+
+                   <!-- Table (left)  +  Search (right) in ONE flex row -->
+                    <div class="mw-table-section">
+                        <!-- Left Panel -->
+                          <form action="" id="myForm119" class="mw-table-form">
+                        <fieldset>
+                            <div class="mw-table-container">
+                                 <div id="deccmLoadingOverlay"
+                                        style="display:none;position:absolute;inset:0;z-index:9999;background:rgba(255,255,255,.82);align-items:center;justify-content:center;color:#075caf;">
+                                        <div
+                                            style="width:280px;padding:20px 22px;border-radius:10px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);text-align:center;font-weight:600">
+                                            <div style="margin-bottom:12px"><i class="fas fa-spinner fa-spin"></i>
+                                                Loading vouchers</div>
+                                            <div
+                                                style="height:12px;border-radius:8px;background:#d7e6f5;overflow:hidden">
+                                                <div class="tm-loading-bar"
+                                                    style="height:100%;width:8%;background:#218838"></div>
+                                            </div>
+                                            <div class="tm-loading-percent" style="margin-top:9px">8%</div>
+                                        </div>
+                                    </div>
+                                
+                                <table class="highlight-table" id="CCTablevalues">
+                                    <thead>
+                                        <tr>
+                                            <th>S.No</th>
+                                            <th>Transaction No.</th>
+                                            <th>Transaction Date</th>
+                                            <th>Drawee Bank</th>
+                                            <th>Drawee Bank Branch</th>
+                                            <th>Cheque No.</th>
+                                            <th>Cheque Date</th>
+                                            <th>Collected Date</th>
+                                            <th>Account Type</th>
+                                            <th>Account #</th>
+                                            <th>Account Name</th>
+                                            <th>Amount</th>
+                                            <th>Source Of Fund</th>
+                                            <th>Created By</th>
+                                            <th>Created Date Time</th>
+                                            <th>Modified By</th>
+                                            <th>Modified Date</th>
+                                            <th>Doc. Class</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="18">&nbsp;</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p id="deccmerror" style="color: red;"></p>
+                            </div>
+                              <div id="deccmPagination" class="mw-pagination" aria-live="polite">
+                                    <button type="button" id="deccmPreviousPage" class="mw-page-arrow" disabled
+                                        aria-label="Previous page">&lsaquo;</button>
+                                    <span>Page</span>
+                                    <select id="deccmPageSelect" class="mw-page-select" disabled
+                                        aria-label="Page"></select>
+                                    <span id="deccmPageCount">/ 0</span>
+                                    <button type="button" id="deccmNextPage" class="mw-page-arrow" disabled
+                                        aria-label="Next page">&rsaquo;</button>
+                                    <span id="deccmPageStatus">No results</span>
+                                    <label for="deccmRowsPerPage">Rows:</label>
+                                    <select id="deccmRowsPerPage" class="mw-rows-select" aria-label="Rows per page">
+                                        <option value="100">100</option>
+                                        <option value="200" selected>200</option>
+                                        <option value="500">500</option>
+                                    </select>
+                                </div>
+                        </fieldset>
+                   
+                    </form>
+            <!-- Right Panel - Search Form -->
+            <div id="ccm-search" class="mw-search">
+                <fieldset class="mw-fieldset">
+                    <legend class="mw-legend">Search</legend>
+                    <form id="ccm-searchForm" autocomplete="off">
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="">Transaction No.</label>
+                                <input type="text" class="mw-text" name="CCtransactionNo" id="">
+                            </div>
+                            <div>
+                                <label for="">Account No.</label>
+                                <input type="text" class="mw-text" name="CCaccountNo" id="">
+                            </div>
+                        </div>
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="">Transaction Date From</label>
+                                <input type="checkbox" name="CCUseDateRange" id="ccCheckbox">
+                                <input type="date" class="mw-date start-date-local" name="CCdateFrom" id="CCdateFrom"
+                                    style="pointer-events: none; color: gray;">
+                            </div>
+                            <div>
+                                <label for="">Transaction Date To</label>
+                                <input type="date" class="mw-date end-date-local" name="CCdateTo" id="CCdateTo"
+                                    style="pointer-events: none; color: gray;">
+                            </div>
+                        </div>
+                        <div class="mw-form-row">
+                            <div class="mw-suggestion-field">
+                                <label for="">Drawee Bank</label>
+                                <input type="text" class="mw-text" id="CollChequeBanknameSearchfield"
+                                    name="CollChequeBankBook" placeholder="Type or click to get list">
+                                <div id="banknameListforCollchequesearch" class="mw-suggestions" style="display: none;"></div>
+                                </div>
+                            
+                            <div>
+                                <label for="">Branch/Place</label>
+                                <input type="text" class="mw-text" name="CCbranch" id="">
+                            </div>
+                            
+                        </div>
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="">Cheque No.</label>
+                                <input type="text" class="mw-text" name="CCchequeNo" id="">
+                            </div>
+                            <div>
+                                <label for="">Collected</label>
+                                <select class="mw-select" name="CCcollected" id="">
+                                    <option value="Both">Both</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            
+                        </div>
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="">A/c Posted</label>
+                                <select class="mw-select" name="CCposted" id="">
+                                    <option value="Both">Both</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="mw-suggestion-field">
+                            <label for="">Doc.Class</label>
+                            <input type="text" class="mw-text benchods" id="CollChequeSearchfield" name="CollChequeDocClass"
+                                 placeholder="Type or Click to get List">
+                        
+                                <div id="docClassesListforCollchequesearch" class="mw-suggestions" style="display: none;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mw-button-row mw-search-actions">
+                            <div>
+                                <button class="mw-button" type="submit">Go</button>
+                            </div>
+                            <div>
+                                <button type="reset" class="mw-button" id="reset-button">Reset</button>
+                            </div>
+                        </div>
+                    </form>
+                </fieldset>
+            </div>
+        </div>
+                </fieldset>
+                </div>
     </div>
 
     <!--Receipt Voucher-->
@@ -9713,8 +10173,8 @@
         // Search loaders for the remaining Data Entry masters. Bank Reconciliation is intentionally excluded.
         document.addEventListener('DOMContentLoaded', () => {
             [
-                { panel: 'movableDiv116', form: 'stm-searchForm', event: 'share-task-search-finished', label: 'Loading share tasks' },
-                { panel: 'movableDiv119', form: 'ccm-searchForm', event: 'collection-cheques-search-finished', label: 'Loading collection cheques' }
+                // { panel: 'movableDiv116', form: 'stm-searchForm', event: 'share-task-search-finished', label: 'Loading share tasks' },
+                // { panel: 'movableDiv119', form: 'ccm-searchForm', event: 'collection-cheques-search-finished', label: 'Loading collection cheques' }
             ].forEach(config => {
                 const panel = document.getElementById(config.panel);
                 const form = document.getElementById(config.form);
@@ -9745,170 +10205,7 @@
         });
     </script>
 
-    <!--Share Transaction Master-->
-    <div class="movableDiv" id="movableDiv116">
-        <button id="closeButton116">&times;</button>
-        <div class="stm-container">
-            <form action="" id="myForm116">
-                <fieldset class="stm-fieldset">
-                    <legend class="stm-legend">Share Transaction Master</legend>
-                    <div class="stm-button-row">
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="new-button" id="toggleButton117">
-                                <i class="fas fa-plus" alt=""></i>New
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="edit-button" id="toggleButton175">
-                                <i class="fas fa-edit" alt=""></i>Edit
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="delete-button" id="ShareTransmas-delete-button">
-                                <i class="fas fa-trash-alt"></i>Delete
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="copy-button" id="toggleButton176">
-                                <i class="fas fa-copy"></i>Copy
-                            </button>
-                        </a>
-                        <a href="" style="text-decoration: none;">
-                            <button type="button" class="print-button" id="print-button">
-                                <i class="fas fa-print" alt=""></i>Print
-                            </button>
-                        </a>
-                        <a href="" style="text-decoration: none;">
-                            <button type="button" class="export-button" id="export-button">
-                                <i class="fas fa-file-export" alt=""></i>Export
-                            </button>
-                            <a href="" style="text-decoration: none;">
-                                <button type="button" class="exit-button" id="cancelButton116">
-                                    <i class="fas fa-sign-out-alt" alt=""></i>Exit
-                                </button>
-                            </a>
-                        </a>
-                        <a href="#" style="text-decoration: none;" class="toggle-link">
-                            <button type="button" class="search-button" id="stm-search-button">
-                                <i class="fas fa-binoculars"></i> Search
-                            </button>
-                        </a>
-                    </div>
-
-                    <div style="display: flex;">
-                        <!-- Left Panel -->
-                        <fieldset>
-                            <div class="stm-table-container">
-                                <table class="highlight-table" id="resultstables1">
-                                    <thead class="stm-table-head">
-                                        <tr>
-                                            <th>S.No</th>
-                                            <th>Transaction No.</th>
-                                            <th>Transaction Date</th>
-                                            <th>Account Type</th>
-                                            <th>Account #</th>
-                                            <th>Account Name1</th>
-                                            <th>Total Share</th>
-                                            <th>From</th>
-                                            <th>To</th>
-                                            <th>Transferred A/c#</th>
-                                            <th>Account Name2</th>
-                                            <th>Created By</th>
-                                            <th>Created Date Time</th>
-                                            <th>Modified By</th>
-                                            <th>Modified Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <!-- Data rows will be inserted here -->
-
-                                        <!-- Initially 7 empty rows will be here -->
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                <p id="error" style="color: red;"></p>
-                            </div>
-                        </fieldset>
-                    </div>
-                </fieldset>
-            </form>
-            <!-- Right Panel - Search Form -->
-
-            <div id="stm-search" style="margin-top: 25px; margin-right: 10px;">
-                <fieldset class="stm-fieldset">
-                    <legend class="stm-legend">Search</legend>
-                    <form id="stm-searchForm">
-                        <div class="stm-form-style-horizontal3">
-                            <div>
-                                <label for="transactionNo">Transaction No.</label>
-                                <input type="text" class="stm-text" name="transactionNo" id="transactionNo">
-                            </div>
-                            <div>
-                                <label for="accountNo">Account No.</label>
-                                <input type="text" class="stm-text" name="accountNo" id="accountNo">
-                            </div>
-                        </div>
-                        <div class="stm-form-style-horizontal3">
-                            <div>
-                                <label for="dateFrom">Transaction Date From</label>
-                                <input type="checkbox" name="enableDateFrom" id="enableDateFrom">
-                                <input type="date" class="stm-date" name="dateFrom" id="enabledateFrom"
-                                    style="pointer-events: none; color: gray;">
-                            </div>
-                            <div>
-                                <label for="dateTo">Transaction Date To</label>
-                                <input type="date" class="stm-date" name="dateTo" id="enabledateTo"
-                                    style="pointer-events: none; color: gray;">
-                            </div>
-                        </div>
-                        <div class="stm-form-style-horizontal3">
-                            <div>
-                                <label for="transactionType">Transaction Type</label>
-                                <input type="text" class="stm-text" name="transactionType" id="transactionType">
-                            </div>
-                        </div>
-                        <div class="stm-button-row">
-                            <div>
-                                <button class="stm-button" type="submit">Go</button>
-                            </div>
-                            <div>
-                                <button type="reset" class="stm-button" id="reset-button">Reset</button>
-                            </div>
-                        </div>
-                    </form>
-                </fieldset>
-            </div>
-        </div>
-    </div>
+   
 
 
     <!--Share Transaction-->
@@ -10310,203 +10607,7 @@
         });
 
     </script>
-    <!--Collection Cheque Master-->
-    <div class="movableDiv" id="movableDiv119">
-        <button id="closeButton119">&times;</button>
-        <div class="ccm-container">
-            <form action="" id="myForm119">
-                <fieldset class="ccm-fieldset">
-                    <legend class="ccm-legend">Collection Cheque Master</legend>
-                    <div class="ccm-button-row">
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="new-button" id="toggleButton120">
-                                <i class="fas fa-plus" alt=""></i>New
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="edit-button" id="toggleButton177">
-                                <i class="fas fa-edit" alt=""></i>Edit
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="delete-button" id="CollChequemas-delete-button">
-                                <i class="fas fa-trash-alt"></i>Delete
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="copy-button" id="toggleButton178">
-                                <i class="fas fa-copy"></i>Copy
-                            </button>
-                        </a>
-                        <a href="" style="text-decoration: none;">
-                            <button type="button" class="print-button" id="print-button">
-                                <i class="fas fa-print" alt=""></i>Print
-                            </button>
-                        </a>
-                        <a href="" style="text-decoration: none;">
-                            <button type="button" class="export-button" id="export-button">
-                                <i class="fas fa-file-export" alt=""></i>Export
-                            </button>
-                            <a href="" style="text-decoration: none;">
-                                <button type="button" class="exit-button" id="cancelButton119">
-                                    <i class="fas fa-sign-out-alt" alt=""></i>Exit
-                                </button>
-                            </a>
-                        </a>
-                        <a href="#" style="text-decoration: none;" class="toggle-link">
-                            <button type="button" class="search-button" id="ccm-search-button">
-                                <i class="fas fa-binoculars"></i> Search
-                            </button>
-                        </a>
-                    </div>
-
-                    <div style="display: flex;">
-                        <!-- Left Panel -->
-                        <fieldset>
-                            <div class="ccm-table-container">
-                                <table class="highlight-table" id="CCTablevalues">
-                                    <thead>
-                                        <tr>
-                                            <th>S.No</th>
-                                            <th>Transaction No.</th>
-                                            <th>Transaction Date</th>
-                                            <th>Drawee Bank</th>
-                                            <th>Drawee Bank Branch</th>
-                                            <th>Cheque No.</th>
-                                            <th>Cheque Date</th>
-                                            <th>Collected Date</th>
-                                            <th>Account Type</th>
-                                            <th>Account #</th>
-                                            <th>Account Name</th>
-                                            <th>Amount</th>
-                                            <th>Source Of Fund</th>
-                                            <th>Created By</th>
-                                            <th>Created Date Time</th>
-                                            <th>Modified By</th>
-                                            <th>Modified Date</th>
-                                            <th>Doc. Class</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="18">&nbsp;</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                <p id="error" style="color: red;"></p>
-                            </div>
-                        </fieldset>
-                    </div>
-                </fieldset>
-            </form>
-            <!-- Right Panel - Search Form -->
-            <div id="ccm-search" style="margin-top: 25px; margin-right: 10px;">
-                <fieldset class="ccm-fieldset">
-                    <legend class="ccm-legend">Search</legend>
-                    <form id="ccm-searchForm" autocomplete="off">
-                        <div class="ccm-form-style-horizontal3">
-                            <div>
-                                <label for="">Transaction No.</label>
-                                <input type="text" class="ccm-text" name="CCtransactionNo" id="">
-                            </div>
-                            <div>
-                                <label for="">Account No.</label>
-                                <input type="text" class="ccm-text" name="CCaccountNo" id="">
-                            </div>
-                        </div>
-                        <div class="ccm-form-style-horizontal3">
-                            <div>
-                                <label for="">Transaction Date From</label>
-                                <input type="checkbox" name="CCUseDateRange" id="ccCheckbox">
-                                <input type="date" class="ccm-date start-date-local" name="CCdateFrom" id="CCdateFrom"
-                                    style="pointer-events: none; color: gray;">
-                            </div>
-                            <div>
-                                <label for="">Transaction Date To</label>
-                                <input type="date" class="ccm-date end-date-local" name="CCdateTo" id="CCdateTo"
-                                    style="pointer-events: none; color: gray;">
-                            </div>
-                        </div>
-                        <div class="ccm-form-style-horizontal3">
-                            <div>
-                                <label for="">Drawee Bank</label>
-                                <input type="text" class="ccm-text" id="CollChequeBanknameSearchfield"
-                                    name="CollChequeBankBook" placeholder="Type or click to get list.">
-                            </div>
-                            <div id="banknameListforCollchequesearch" class="suggestions-list2"></div>
-                            <div>
-                                <label for="">Branch/Place</label>
-                                <input type="text" class="ccm-text" name="CCbranch" id="">
-                            </div>
-                            <div>
-                                <label for="">Cheque No.</label>
-                                <input type="text" class="ccm-text" name="CCchequeNo" id="">
-                            </div>
-                        </div>
-                        <div class="ccm-form-style-horizontal3">
-                            <div>
-                                <label for="">Collected</label>
-                                <select class="ccm-select" name="CCcollected" id="">
-                                    <option value="Both">Both</option>
-                                    <option value="Yes">Yes</option>
-                                    <option value="No">No</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="">A/c Posted</label>
-                                <select class="ccm-select" name="CCposted" id="">
-                                    <option value="Both">Both</option>
-                                    <option value="Yes">Yes</option>
-                                    <option value="No">No</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div>
-                            <label for="">Doc.Class</label>
-                            <input type="text" class="ccm-text" id="CollChequeSearchfield" name="CollChequeDocClass"
-                                class="benchods" placeholder="Type or Click to get List">
-                        </div>
-                        <div id="docClassesListforCollchequesearch" class="suggestions-list2"></div>
-                        <div class="ccm-button-row">
-                            <div>
-                                <button class="ccm-button" type="submit">Go</button>
-                            </div>
-                            <div>
-                                <button type="reset" class="ccm-button" id="reset-button">Reset</button>
-                            </div>
-                        </div>
-                    </form>
-                </fieldset>
-            </div>
-        </div>
-    </div>
+    
 
     <!--Collection Cheque-->
     <div class="movableDiv" id="movableDiv120">
