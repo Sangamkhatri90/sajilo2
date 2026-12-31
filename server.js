@@ -26922,9 +26922,14 @@ app.post("/search-interest-posting-voucher", async (req, res) => {
     IPVMShowLog,
     IPVMSubLedger,
     IPVMCollector,
-    IPVMTrash
+    IPVMTrash,
+    page: requestedPage,
+    pageSize: requestedPageSize
 
   } = req.body;
+  const pageSize = Math.min(Math.max(parseInt(requestedPageSize, 10) || 200, 1), 500);
+  const page = Math.max(parseInt(requestedPage, 10) || 1, 1);
+  const offset = (page - 1) * pageSize;
 
   const useIPVMDateRange = ['on', '1', 'true'].includes(String(IPVMUseDateRange || '').toLowerCase());
 
@@ -26967,6 +26972,7 @@ app.post("/search-interest-posting-voucher", async (req, res) => {
 
     let query = `
       SELECT 
+        COUNT(*) OVER() AS TotalRows,
         m.JournalID,
         m.VoucherNo,
         m.TransType,
@@ -27153,7 +27159,8 @@ sl.SLName,
       params.push(IPVMAmount);
     }
 
-    const finalQuery = query + joinClauses + fromToFilter;
+    const finalQuery = query + joinClauses + fromToFilter + " ORDER BY m.JournalID DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+    params.push(offset, pageSize);
 
     console.log("Final Query:", finalQuery);
     console.log("Params:", params);
@@ -27163,7 +27170,7 @@ sl.SLName,
         console.error("Database Query Error:", err);
         return res.status(500).json({ error: "Database error" });
       }
-      res.json(rows);
+      res.json({ results: rows, totalRows: rows[0]?.TotalRows || 0, page, pageSize });
     });
   });
 });

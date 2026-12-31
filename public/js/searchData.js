@@ -3346,23 +3346,70 @@ document.getElementById("dedmPageSelect").addEventListener("change", event => {
 
 //interest Posting voucher
 
-document.getElementById("ipmsearchForm").addEventListener("submit", function (event) {
-    event.preventDefault();
+let interestPostingPage = 1;
+let interestPostingTotalRows = 0;
+let interestPostingSearch = null;
+let interestPostingLoadingTimer;
 
-    const formData = new FormData(event.target);
-    const data = Object.fromEntries(formData);
+function setInterestPostingLoading(active) {
+    const overlay = document.getElementById("deipmLoadingOverlay");
+    const bar = overlay.querySelector(".tm-loading-bar");
+    const percent = overlay.querySelector(".tm-loading-percent");
+    clearInterval(interestPostingLoadingTimer);
+    if (active) {
+        let progress = 8;
+        percent.textContent = "8%";
+        bar.style.width = "8%";
+        overlay.style.display = "flex";
+        interestPostingLoadingTimer = setInterval(() => {
+            progress = Math.min(88, progress + 4);
+            percent.textContent = `${progress}%`;
+            bar.style.width = `${progress}%`;
+        }, 160);
+    } else {
+        percent.textContent = "100%";
+        bar.style.width = "100%";
+        setTimeout(() => { overlay.style.display = "none"; }, 120);
+    }
+}
 
+function updateInterestPostingPagination() {
+    const pageSize = Number(document.getElementById("deipmRowsPerPage").value) || 200;
+    const pages = Math.ceil(interestPostingTotalRows / pageSize);
+    const pageSelect = document.getElementById("deipmPageSelect");
+    pageSelect.innerHTML = "";
+    for (let page = 1; page <= pages; page++) {
+        const option = document.createElement("option");
+        option.value = page;
+        option.textContent = page;
+        pageSelect.appendChild(option);
+    }
+    pageSelect.value = interestPostingPage;
+    pageSelect.disabled = pages <= 1;
+    document.getElementById("deipmPreviousPage").disabled = interestPostingPage <= 1;
+    document.getElementById("deipmNextPage").disabled = pages === 0 || interestPostingPage >= pages;
+    document.getElementById("deipmPageCount").textContent = `/ ${pages}`;
+    document.getElementById("deipmPageStatus").textContent = interestPostingTotalRows
+        ? `${interestPostingTotalRows} rows` : "No results";
+}
+
+function fetchInterestPostingPage(page) {
+    interestPostingPage = page;
+    setInterestPostingLoading(true);
     fetch("/search-interest-posting-voucher", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+            ...interestPostingSearch,
+            page,
+            pageSize: Number(document.getElementById("deipmRowsPerPage").value) || 200,
+        }),
     })
         .then(response => response.json())
-        .then(results => {
-            if (!Array.isArray(results)) {
-                console.error("Expected an array but got:", results);
-                return;
-            }
+        .then(payload => {
+            if (!payload || !Array.isArray(payload.results)) throw new Error("Unexpected Interest Posting response");
+            interestPostingTotalRows = payload.totalRows || 0;
+            const results = payload.results;
 
             const checkbox = document.getElementById("IPVMShowLog");
             const table = document.getElementById("IPVMTablevalues");
@@ -3415,10 +3462,11 @@ document.getElementById("ipmsearchForm").addEventListener("submit", function (ev
                 const tr = document.createElement("tr");
                 const amount = Number(row.TotalDrAmount) || Number(row.TotalCrAmount) || 0;
                 tr.dataset.journalId = row.JournalID || '';
+                const serial = (interestPostingPage - 1) * (Number(document.getElementById("deipmRowsPerPage").value) || 200) + index + 1;
 
                 if (checkbox.checked) {
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${serial}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${amount}</td>
@@ -3437,7 +3485,7 @@ document.getElementById("ipmsearchForm").addEventListener("submit", function (ev
                 `;
                 } else {
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${serial}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${amount}</td>
@@ -3469,9 +3517,32 @@ document.getElementById("ipmsearchForm").addEventListener("submit", function (ev
             }
 
             tbody.appendChild(totalRow);
+            updateInterestPostingPagination();
         })
         .catch(err => console.error("Error fetching results:", err))
-        .finally(() => window.dispatchEvent(new CustomEvent('interest-posting-voucher-search-finished')));
+        .finally(() => {
+            setInterestPostingLoading(false);
+            window.dispatchEvent(new CustomEvent('interest-posting-voucher-search-finished'));
+        });
+}
+
+document.getElementById("ipmsearchForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    interestPostingSearch = Object.fromEntries(new FormData(event.target));
+    fetchInterestPostingPage(1);
+});
+document.getElementById("deipmRowsPerPage").addEventListener("change", () => {
+    if (interestPostingSearch) fetchInterestPostingPage(1);
+});
+document.getElementById("deipmPreviousPage").addEventListener("click", () => {
+    if (interestPostingSearch && interestPostingPage > 1) fetchInterestPostingPage(interestPostingPage - 1);
+});
+document.getElementById("deipmNextPage").addEventListener("click", () => {
+    const pages = Math.ceil(interestPostingTotalRows / Number(document.getElementById("deipmRowsPerPage").value));
+    if (interestPostingSearch && interestPostingPage < pages) fetchInterestPostingPage(interestPostingPage + 1);
+});
+document.getElementById("deipmPageSelect").addEventListener("change", event => {
+    if (interestPostingSearch) fetchInterestPostingPage(Number(event.target.value));
 });
 
 
