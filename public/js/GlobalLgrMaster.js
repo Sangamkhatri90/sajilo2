@@ -139,6 +139,7 @@
             { inputId: 'DE-TVM-searchledger', listId: 'LedgerListForDETVMsearchDIV' },
             { inputId: 'DE-PVM-searchledger', listId: 'LedgerListForDEPVMsearchDIV' },
             { inputId: 'DE-RPVM-searchledger', listId: 'LedgerListForDERPVMsearchDIV' },
+            { inputId: 'LedgerForDEIPMSearchDIV', listId: 'LedgerListForDEIPMsearchDIV' },
             { inputId: 'LedgerForDECMSearchDIV', listId: 'LedgerListForDECMsearchDIV' },
             { inputId: 'LedgerForDEDMSearchDIV', listId: 'LedgerListForDEDMsearchDIV' },
             { inputId: 'VPNUPledgergrp', listId: 'voucherpostingsuggestionDIV' },

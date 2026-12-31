@@ -47,6 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
         standard("pvm",106),
         standard("colm",108),
         standard("dim",110),
+        standard("ipm",112),
         // for other divs and forms having different ids 
         // {
         //     searchBtn: "financialreportsearchbtn",
@@ -58,33 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
         // },
     ].forEach(setupSearchPanel);
 });
-
-
-//Distribution Master
-// document.addEventListener("DOMContentLoaded", function () {
-//     const searchButton = document.getElementById("dim-search-button");
-//     const movableDiv = document.getElementById("movableDiv110");
-//     const searchPanel = document.getElementById("dim-search");
-
-//     searchButton.addEventListener("click", function (e) {
-//         e.preventDefault(); // Prevent default button behavior
-
-//         // Toggle the search panel visibility
-//         if (searchPanel.style.display === "none" || searchPanel.style.display === "") {
-//             searchPanel.style.display = "block";
-//             movableDiv.style.width = "1482px"; // Expand the movableDiv
-//         } else {
-//             searchPanel.style.display = "none";
-//             movableDiv.style.width = "1013px"; // Restore the original width
-//         }
-
-//         // Smooth transitions for both the div and panel
-//         movableDiv.style.transition = "width 0.3s ease";
-//         searchPanel.style.transition = "all 0.3s ease";
-//     });
-// });
-
-
 
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -364,29 +338,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-//Interest Posting Master
-document.addEventListener("DOMContentLoaded", function () {
-    const searchButton = document.getElementById("ipm-search-button");
-    const movableDiv = document.getElementById("movableDiv112");
-    const searchPanel = document.getElementById("ipm-search");
 
-    searchButton.addEventListener("click", function (e) {
-        e.preventDefault(); // Prevent default button behavior
-
-        // Toggle the search panel visibility
-        if (searchPanel.style.display === "none" || searchPanel.style.display === "") {
-            searchPanel.style.display = "block";
-            movableDiv.style.width = "1482px"; // Expand the movableDiv
-        } else {
-            searchPanel.style.display = "none";
-            movableDiv.style.width = "1013px"; // Restore the original width
-        }
-
-        // Smooth transitions for both the div and panel
-        movableDiv.style.transition = "width 0.3s ease";
-        searchPanel.style.transition = "all 0.3s ease";
-    });
-});
 
 //Mbank Voucher Master
 document.addEventListener("DOMContentLoaded", function () {

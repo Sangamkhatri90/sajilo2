@@ -248,7 +248,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-bottom: 6px;
+  margin-bottom: 0px;
 }
 
 .mw-form-row > div { flex: 1; min-width: 120px; }

@@ -142,6 +142,7 @@
                     { inputId: 'DERVMcopyCollector', listId: 'collectorClassDERVMcopy' },
                     { inputId: 'PCollector', listId: 'NewAccCollectorsList' },
                     { inputId: 'Distributionmastersearchcollector', listId: 'Distributionmastersearchcollectordiv' },
+                     { inputId: 'DEIPMsearchcollector', listId: 'DEIPMsearchcollectordiv' },
                 ];
 
                 // Attach events for all fields (single fetch for all)

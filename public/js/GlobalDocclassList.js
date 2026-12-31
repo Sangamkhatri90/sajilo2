@@ -176,6 +176,7 @@
             { inputId: 'OpeningBalDocClassInput', listId: 'OpeningBalDocClassDiv' },
             { inputId: 'DEJVMcopyDocclass', listId: 'DocClassDEJVMcopy' },
             { inputId: 'doc-class-receipt-copy', listId: 'docClassesListforReceiptCopy' },
+            { inputId: 'docclasslistforsearchdeipm', listId: 'docclasslistforsearchdeipmdiv' },
         ];
 
         // Attach events for all fields (single fetch for all)
