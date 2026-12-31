@@ -9056,12 +9056,16 @@ app.get("/fetchCollectionChequeForCopy", (req, res) => {
 
 
 app.post("/search-transactions", (req, res) => {
-  const { transactionNo, accountNo, dateFrom, dateTo, transactionType } =
+  const { transactionNo, accountNo, dateFrom, dateTo, transactionType, page: requestedPage, pageSize: requestedPageSize } =
     req.body;
+  const pageSize = Math.min(Math.max(parseInt(requestedPageSize, 10) || 200, 1), 500);
+  const page = Math.max(parseInt(requestedPage, 10) || 1, 1);
+  const offset = (page - 1) * pageSize;
   const conn = req.session.conn;
 
   let query = `
     SELECT 
+    COUNT(*) OVER() AS TotalRows,
     stm.TransactionNo,
     stm.TransactionDate,
     stm.TransactionType,
@@ -9117,13 +9121,16 @@ WHERE 1=1
     params.push(transactionType);
   }
 
+  query += " ORDER BY stm.TransactionDate DESC, stm.TransactionNo DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+  params.push(offset, pageSize);
+
   sql.query(conn, query, params, (err, results) => {
     if (err) {
       console.error("Error executing query:", err);
       return res.status(500).send("Error retrieving transactions");
     }
 
-    res.json(results);
+    res.json({ results, totalRows: results[0]?.TotalRows || 0, page, pageSize });
   });
 });
 //Fetch Doc class in login
@@ -9162,12 +9169,18 @@ app.post("/search-collection-cheque", (req, res) => {
     CCcollected,
     CCposted,
     CCdocClass,
+    page: requestedPage,
+    pageSize: requestedPageSize,
   } = req.body;
+  const pageSize = Math.min(Math.max(parseInt(requestedPageSize, 10) || 200, 1), 500);
+  const page = Math.max(parseInt(requestedPage, 10) || 1, 1);
+  const offset = (page - 1) * pageSize;
   const useCCDateRange = ['on', '1', 'true'].includes(String(CCUseDateRange || '').toLowerCase());
   const conn = req.session.conn;
 
   let query = `
     SELECT 
+    COUNT(*) OVER() AS TotalRows,
     stm.TransactionNo,
     stm.TransactionDate,
     stm.SLID,
@@ -9244,13 +9257,16 @@ WHERE 1=1
     params.push(CCdocClass);
   }
 
+  query += " ORDER BY stm.TransactionDate DESC, stm.TransactionNo DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+  params.push(offset, pageSize);
+
   sql.query(conn, query, params, (err, results) => {
     if (err) {
       console.error("Error executing query:", err);
       return res.status(500).send("Error retrieving transactions");
     }
 
-    res.json(results);
+    res.json({ results, totalRows: results[0]?.TotalRows || 0, page, pageSize });
   });
 });
 

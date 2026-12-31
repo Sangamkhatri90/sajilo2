@@ -349,27 +349,77 @@ document.getElementById('cm-searchForm').addEventListener('submit', function (ev
 });
 
 
-document.getElementById("stm-searchForm").addEventListener("submit", function (event) {
-    event.preventDefault();
+let shareTransactionPage = 1;
+let shareTransactionTotalRows = 0;
+let shareTransactionSearch = null;
+let shareTransactionLoadingTimer;
 
-    const formData = new FormData(event.target);
-    const data = Object.fromEntries(formData);
+function setShareTransactionLoading(active) {
+    const overlay = document.getElementById("destmLoadingOverlay");
+    const bar = overlay.querySelector(".tm-loading-bar");
+    const percent = overlay.querySelector(".tm-loading-percent");
+    clearInterval(shareTransactionLoadingTimer);
+    if (active) {
+        let progress = 8;
+        percent.textContent = "8%";
+        bar.style.width = "8%";
+        overlay.style.display = "flex";
+        shareTransactionLoadingTimer = setInterval(() => {
+            progress = Math.min(88, progress + 4);
+            percent.textContent = `${progress}%`;
+            bar.style.width = `${progress}%`;
+        }, 160);
+    } else {
+        percent.textContent = "100%";
+        bar.style.width = "100%";
+        setTimeout(() => { overlay.style.display = "none"; }, 120);
+    }
+}
 
-    // Fetch results from the backend
+function updateShareTransactionPagination() {
+    const pageSize = Number(document.getElementById("destmRowsPerPage").value) || 200;
+    const pages = Math.ceil(shareTransactionTotalRows / pageSize);
+    const pageSelect = document.getElementById("destmPageSelect");
+    pageSelect.innerHTML = "";
+    for (let page = 1; page <= pages; page++) {
+        const option = document.createElement("option");
+        option.value = page;
+        option.textContent = page;
+        pageSelect.appendChild(option);
+    }
+    pageSelect.value = shareTransactionPage;
+    pageSelect.disabled = pages <= 1;
+    document.getElementById("destmPreviousPage").disabled = shareTransactionPage <= 1;
+    document.getElementById("destmNextPage").disabled = pages === 0 || shareTransactionPage >= pages;
+    document.getElementById("destmPageCount").textContent = `/ ${pages}`;
+    document.getElementById("destmPageStatus").textContent = shareTransactionTotalRows
+        ? `${shareTransactionTotalRows} rows` : "No results";
+}
+
+function fetchShareTransactionPage(page) {
+    shareTransactionPage = page;
+    setShareTransactionLoading(true);
     fetch("/search-transactions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+            ...shareTransactionSearch,
+            page,
+            pageSize: Number(document.getElementById("destmRowsPerPage").value) || 200,
+        }),
     })
         .then(response => response.json())
-        .then(data => {
+        .then(payload => {
+            if (!payload || !Array.isArray(payload.results)) throw new Error("Unexpected Share Transaction response");
+            shareTransactionTotalRows = payload.totalRows || 0;
             const tableBody = document.querySelector("#resultstables1 tbody");
             tableBody.innerHTML = ""; // Clear previous results
 
-            data.forEach((row, index) => {
+            payload.results.forEach((row, index) => {
                 const tr = document.createElement("tr");
+                const serial = (shareTransactionPage - 1) * (Number(document.getElementById("destmRowsPerPage").value) || 200) + index + 1;
                 tr.innerHTML = `
-                        <td>${index + 1}</td>
+                        <td>${serial}</td>
                         <td>${row.TransactionNo || ''}</td>
                         <td>${new Date(row.TransactionDate).toLocaleDateString()}</td>
                         
@@ -388,35 +438,109 @@ document.getElementById("stm-searchForm").addEventListener("submit", function (e
                     `;
                 tableBody.appendChild(tr);
             });
+            updateShareTransactionPagination();
         })
         .catch(err => console.error("Error fetching results:", err))
-        .finally(() => window.dispatchEvent(new CustomEvent('share-task-search-finished')));
+        .finally(() => {
+            setShareTransactionLoading(false);
+            window.dispatchEvent(new CustomEvent('share-transaction-master-search-finished'));
+        });
+}
+
+document.getElementById("stm-searchForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    shareTransactionSearch = Object.fromEntries(new FormData(event.target));
+    fetchShareTransactionPage(1);
+});
+document.getElementById("destmRowsPerPage").addEventListener("change", () => {
+    if (shareTransactionSearch) fetchShareTransactionPage(1);
+});
+document.getElementById("destmPreviousPage").addEventListener("click", () => {
+    if (shareTransactionSearch && shareTransactionPage > 1) fetchShareTransactionPage(shareTransactionPage - 1);
+});
+document.getElementById("destmNextPage").addEventListener("click", () => {
+    const pages = Math.ceil(shareTransactionTotalRows / Number(document.getElementById("destmRowsPerPage").value));
+    if (shareTransactionSearch && shareTransactionPage < pages) fetchShareTransactionPage(shareTransactionPage + 1);
+});
+document.getElementById("destmPageSelect").addEventListener("change", event => {
+    if (shareTransactionSearch) fetchShareTransactionPage(Number(event.target.value));
 });
 
 
 
 
-document.getElementById("ccm-searchForm").addEventListener("submit", function (event) {
-    event.preventDefault();
+let collectionChequePage = 1;
+let collectionChequeTotalRows = 0;
+let collectionChequeSearch = null;
+let collectionChequeLoadingTimer;
 
-    const formData = new FormData(event.target);
-    const data = Object.fromEntries(formData);
+function setCollectionChequeLoading(active) {
+    const overlay = document.getElementById("deccmLoadingOverlay");
+    const bar = overlay.querySelector(".tm-loading-bar");
+    const percent = overlay.querySelector(".tm-loading-percent");
+    clearInterval(collectionChequeLoadingTimer);
+    if (active) {
+        let progress = 8;
+        percent.textContent = "8%";
+        bar.style.width = "8%";
+        overlay.style.display = "flex";
+        collectionChequeLoadingTimer = setInterval(() => {
+            progress = Math.min(88, progress + 4);
+            percent.textContent = `${progress}%`;
+            bar.style.width = `${progress}%`;
+        }, 160);
+    } else {
+        percent.textContent = "100%";
+        bar.style.width = "100%";
+        setTimeout(() => { overlay.style.display = "none"; }, 120);
+    }
+}
 
-    // Fetch results from the backend
+function updateCollectionChequePagination() {
+    const pageSize = Number(document.getElementById("deccmRowsPerPage").value) || 200;
+    const pages = Math.ceil(collectionChequeTotalRows / pageSize);
+    const pageSelect = document.getElementById("deccmPageSelect");
+    pageSelect.innerHTML = "";
+    for (let page = 1; page <= pages; page++) {
+        const option = document.createElement("option");
+        option.value = page;
+        option.textContent = page;
+        pageSelect.appendChild(option);
+    }
+    pageSelect.value = collectionChequePage;
+    pageSelect.disabled = pages <= 1;
+    document.getElementById("deccmPreviousPage").disabled = collectionChequePage <= 1;
+    document.getElementById("deccmNextPage").disabled = pages === 0 || collectionChequePage >= pages;
+    document.getElementById("deccmPageCount").textContent = `/ ${pages}`;
+    document.getElementById("deccmPageStatus").textContent = collectionChequeTotalRows
+        ? `${collectionChequeTotalRows} rows` : "No results";
+}
+
+function fetchCollectionChequePage(page) {
+    collectionChequePage = page;
+    setCollectionChequeLoading(true);
     fetch("/search-collection-cheque", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+            ...collectionChequeSearch,
+            page,
+            pageSize: Number(document.getElementById("deccmRowsPerPage").value) || 200,
+        }),
     })
         .then(response => response.json())
-        .then(results => {
+        .then(payload => {
+            if (!payload || !Array.isArray(payload.results)) throw new Error("Unexpected Collection Cheque response");
+            collectionChequeTotalRows = payload.totalRows || 0;
+            const results = payload.results;
             const tableBody = document.querySelector("#CCTablevalues tbody");
             tableBody.innerHTML = ""; // Clear previous results
 
             results.forEach((row, index) => {
                 const tr = document.createElement("tr");
+                const serial = (collectionChequePage - 1) * (Number(document.getElementById("deccmRowsPerPage").value) || 200) + index + 1;
                 tr.innerHTML = `
-                        <td>${index + 1}</td>
+                        <td>${serial}</td>
                         <td>${row.TransactionNo}</td>
                         <td>${new Date(row.TransactionDate).toLocaleDateString()}</td>
                         <td>${row.DraweeBank}</td>
@@ -437,9 +561,32 @@ document.getElementById("ccm-searchForm").addEventListener("submit", function (e
                     `;
                 tableBody.appendChild(tr);
             });
+            updateCollectionChequePagination();
         })
         .catch(err => console.error("Error fetching results:", err))
-        .finally(() => window.dispatchEvent(new CustomEvent('collection-cheques-search-finished')));
+        .finally(() => {
+            setCollectionChequeLoading(false);
+            window.dispatchEvent(new CustomEvent('collection-cheques-search-finished'));
+        });
+}
+
+document.getElementById("ccm-searchForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    collectionChequeSearch = Object.fromEntries(new FormData(event.target));
+    fetchCollectionChequePage(1);
+});
+document.getElementById("deccmRowsPerPage").addEventListener("change", () => {
+    if (collectionChequeSearch) fetchCollectionChequePage(1);
+});
+document.getElementById("deccmPreviousPage").addEventListener("click", () => {
+    if (collectionChequeSearch && collectionChequePage > 1) fetchCollectionChequePage(collectionChequePage - 1);
+});
+document.getElementById("deccmNextPage").addEventListener("click", () => {
+    const pages = Math.ceil(collectionChequeTotalRows / Number(document.getElementById("deccmRowsPerPage").value));
+    if (collectionChequeSearch && collectionChequePage < pages) fetchCollectionChequePage(collectionChequePage + 1);
+});
+document.getElementById("deccmPageSelect").addEventListener("change", event => {
+    if (collectionChequeSearch) fetchCollectionChequePage(Number(event.target.value));
 });
 
 document.getElementById("atm-searchForm").addEventListener('submit', function (event) {
