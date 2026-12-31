@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const alias = memberID.value.trim();
       if (!alias) { memberName.value = ''; return; }
       try {
-        const response = await fetch('/get-member-name-2', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ alias }) });
+        const response = await fetch('/get-member-name-1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ alias }) });
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.message || 'Member not found.');
         memberName.value = data.memberName || '';

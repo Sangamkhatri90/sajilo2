@@ -160,6 +160,13 @@
   white-space: nowrap;
 }
 
+.master-window .mw-table-container th,
+.master-window .mw-table-container td,
+.master-window .jv-table-container th,
+.master-window .jv-table-container td {
+  padding: 6px 7.5px;
+}
+
 .mw-table-container thead th {
   position: sticky;
   top: 0;
@@ -170,6 +177,25 @@
 }
 
 .mw-table-container tbody tr[data-row-id] { cursor: pointer; }
+
+.mw-table-cell-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #555;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.mw-mini-spinner {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #c9d8ea;
+  border-top-color: var(--mw-primary);
+  border-radius: 50%;
+  animation: mw-spin .7s linear infinite;
+  flex: 0 0 auto;
+}
 
 .mw-table-container tbody tr.selected-row > td {
   background-color: #9fd0ec !important;
@@ -315,7 +341,7 @@
    grow the window. Visibility (display) is still controlled by your JS. */
 .mw-suggestion-field { position: relative; overflow: visible; }
 
-.mw-search .mw-suggestions {
+.master-window .mw-suggestions {
   position: absolute !important;
   left: 0 !important;
   right: auto !important;
@@ -336,7 +362,7 @@
   z-index: 10000;
 }
 
-.mw-search .mw-suggestions > button {
+.master-window .mw-suggestions > button {
   position: sticky;
   top: 0;
   display: block;
@@ -353,12 +379,12 @@
   cursor: pointer;
 }
 
-.mw-search .mw-suggestions > div {
+.master-window .mw-suggestions > div {
   padding: 6px 8px;
   border-bottom: 1px solid #d6d6d6;
   cursor: pointer;
 }
-.mw-search .mw-suggestions > div:last-child { border-bottom: 0; }
+.master-window .mw-suggestions > div:last-child { border-bottom: 0; }
 
 /* ---------- Toolbar button colours ----------
    Remove this block if your main stylesheet already defines them. */

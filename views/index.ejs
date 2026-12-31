@@ -5439,6 +5439,15 @@
                                             <tr>
                                                 <td colspan="16">&nbsp;</td>
                                             </tr>
+                                            <tr>
+                                                <td colspan="16">&nbsp;</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="16">&nbsp;</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="16">&nbsp;</td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                     <p id="dejvError" style="color: red;"></p>
@@ -5583,6 +5592,121 @@
             </div>
         </div>
 
+         <!--Data Entry Journal Voucher Master New-->
+    <div class="movableDiv master-window" id="movableDiv97">
+        <button id="closeButton97" class="mw-close">&times;</button>
+        <div class="mw-container">
+            <form action="" id="myForm97">
+                <fieldset class="mw-fieldset">
+                    <input type="hidden" name="" id="JVUserName" class="org-user-master">
+                    <legend class="mw-legend">Journal Voucher (New)</legend>
+                    <div class="mw-form-row">
+                        <div>
+                            <input type="checkbox" class="mw-checkbox"name="" id="">
+                            <label for="">Journal Voucher</label>
+                        </div>
+                        <div>
+                            <label for="">Voucher No</label>
+                            <input type="text" class="mw-text" name="voucherNumberJVM" id="voucherNumberJVM">
+                        </div>
+                        <div>
+                            <label for="">Voucher Date</label>
+                            <input type="date" class="mw-date currentlocaldate" name="JVVoucherDate" id="JVVoucherDate">
+                        </div>
+                    </div>
+                    
+                    <div class="mw-form-row">
+                        <div class="mw-suggestion-field">
+                            <label for="">Doc Class</label>
+                            <input type="text" class="benchods" name="docClassJVM" id="DEJVMNewDocclass"
+                                placeholder="Type or click to get list">
+                        
+                            <div id="DocClassDEJVMNew" class="mw-suggestions" style="display: none;"></div>
+                        </div>
+
+                        
+                        <div>
+                            <label for="">Member ID</label>
+                            <input type="text" class="mw-text" name="JVMemberID" id="JVMemberID">
+                        </div>
+                        <div>
+                            <label for="">Member Name</label>
+                            <input type="text" class="mw-text" name="JVMemberName" id="JVMemberName">
+                        </div>
+                    
+                        
+                    </div>
+                    
+                    
+
+                    <div class="mw-form-row">
+                        <div class="mw-suggestion-field">
+                            <label for="Collector">Collector</label>
+                            <input type="text" class="mw-text" name="JVCollector" id="DEJVnewCollector"
+                                placeholder="Type or Click to get lists">
+                    
+                            <div id="collectorClassDEJVMnew" class="mw-suggestions" style="display: none;">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="">Sub Ledger Alias</label>
+                            <input type="text" class="mw-text" name="JVSubLedger" id="JVSubLedger">
+                        </div>
+
+                        <div class="mw-form-row">
+                        <label for="">Remarks</label>
+                        <input type="text" class="mw-text" name="JVRemarks" id="JVRemarks">
+                        </div>
+                    </div>
+                       
+                        
+                    
+                    
+                    <div>
+                    <fieldset class="mw-fieldset">
+                        <div class="mw-table-container">
+                            <table id="jv-new-table" class="">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Dr/Cr</th>
+                                        <th>Account Head</th>
+                                        <th>Sub Head</th>
+                                        <th>Dr.Amount</th>
+                                        <th>Cr.Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td ></td>
+                                        <td ></td>
+                                        <td ></td>
+                                        <td ></td>
+                                        <td ></td>
+                                        <td ></td>
+                                    </tr>
+                                        
+
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Reusable dropdown -->
+                        <div id="accountDropdown" class="suggestions-list2"
+                            style="position:absolute; display:none; z-index:1000;"></div>
+
+                    </fieldset>
+                    </div>
+                    <div class="mw-button-row mw-search-actions">
+                        <button type="submit" class="mw-button">Save</button>
+                        <button type="button" class="mw-button" id="cancelButton97">Cancel</button>
+                        <button class="mw-button">Import</button>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+    </div>
 
         <!-- Window Data Entry Receipt Voucher Master-->
         <div class="movableDiv master-window" id="movableDiv98">
@@ -18315,102 +18439,7 @@
         </div>
     </div>
 
-    <!--New Journal Voucher Master-->
-    <div class="movableDiv" id="movableDiv97">
-        <button id="closeButton97">&times;</button>
-        <div class="jv-container">
-            <form action="" id="myForm97">
-                <fieldset class="jv-fieldset">
-                    <input type="hidden" name="" id="JVUserName" class="org-user-master">
-                    <legend class="jv-legend">Journal Voucher</legend>
-                    <div class="jv-form-style-horizontal3">
-                        <div style="margin-left:10px; margin-top: 20px;">
-                            <input type="checkbox" name="" id="">
-                            <label for="">Journal Voucher</label>
-                        </div>
-                        <div style="margin-left: 20px; max-width: 40px;">
-                            <label for="">Voucher Date</label>
-                            <input type="date" class="currentlocaldate" name="JVVoucherDate" id="JVVoucherDate">
-                        </div>
-                    </div>
-                    <div class="jv-form-style-horizontal3">
-                        <div>
-                            <label for="">Voucher No</label>
-                            <input type="text" class="jv-text" name="voucherNumberJVM" id="voucherNumberJVM">
-                        </div>
-
-                        <div>
-                            <label for="">Doc Class</label>
-                            <input type="text" class="benchods" name="docClassJVM" id="DEJVMNewDocclass"
-                                placeholder="Type or Click to get List">
-                        </div>
-                        <div id="DocClassDEJVMNew" class="suggestions-list2" style="display: none;">
-                        </div>
-                    </div>
-                    <div class="jv-form-style-horizontal3">
-                        <div>
-                            <label for="">Member ID</label>
-                            <input type="text" class="jv-text" name="JVMemberID" id="JVMemberID">
-                        </div>
-                        <div>
-                            <input type="text" class="jv-text" name="JVMemberName" id="JVMemberName"
-                                style="margin-top: 20px;">
-                        </div>
-                        <div>
-                            <label for="Collector">Collector</label>
-                            <input type="text" class="jv-text" name="JVCollector" id="DEJVnewCollector"
-                                placeholder="Type or Click to get lists">
-                        </div>
-                        <div id="collectorClassDEJVMnew" class="suggestions-list2" style="display: none;">
-                        </div>
-                        <div>
-                            <label for="">Sub Ledger Alias</label>
-                            <input type="text" class="jv-text" name="JVSubLedger" id="JVSubLedger">
-                        </div>
-                    </div>
-                    <div>
-                        <label for="">Remarks</label>
-                        <textarea class="jv-text" name="JVRemarks" id="JVRemarks"></textarea>
-                    </div>
-                    <fieldset>
-                        <div class="jv-table-container">
-                            <table id="jv-new-table" class="ledger-table">
-                                <thead>
-                                    <tr>
-                                        <th>S.No</th>
-                                        <th>Dr/Cr</th>
-                                        <th>Account Head</th>
-                                        <th>Sub Head</th>
-                                        <th>Dr.Amount</th>
-                                        <th>Cr.Amount</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <!-- Reusable dropdown -->
-                        <div id="accountDropdown" class="suggestions-list2"
-                            style="position:absolute; display:none; z-index:1000;"></div>
-
-                    </fieldset>
-                    <div class="jv-button-row">
-                        <button type="submit" class="jv-button">Save</button>
-                        <button type="button" class="jv-button" id="cancelButton97">Cancel</button>
-                        <button class="jv-button">Import</button>
-                    </div>
-                </fieldset>
-            </form>
-        </div>
-    </div>
+   
 
 
 
@@ -42638,7 +42667,7 @@
                         .catch(error => { memberName.value = ''; console.error('Error:', error); });
                 });
             </script>
-            <script>
+            <!-- <script>
                 document.getElementById('JVMemberID').addEventListener('blur', function () {
                     const alias = this.value;
                     if (alias.trim() === '') {
@@ -42646,7 +42675,7 @@
                         return;
                     }
 
-                    fetch('/get-member-name-2', {
+                    fetch('/get-member-name-1', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -42665,7 +42694,7 @@
                             console.error('Error:', error);
                         });
                 });
-            </script>
+            </script> -->
             <script>
                 document.getElementById('RVMemberID').addEventListener('blur', function () {
                     const alias = this.value;
@@ -42735,6 +42764,21 @@
                     }
                 }
 
+                function showCellLoadingDENew(cell, message) {
+                    const originalText = cell.textContent;
+                    const status = document.createElement('span');
+                    status.className = 'mw-table-cell-loading';
+                    status.setAttribute('role', 'status');
+                    const spinner = document.createElement('span');
+                    spinner.className = 'mw-mini-spinner';
+                    spinner.setAttribute('aria-hidden', 'true');
+                    status.append(spinner, document.createTextNode(message));
+                    cell.replaceChildren(status);
+                    return () => {
+                        if (cell.contains(status)) cell.textContent = originalText;
+                    };
+                }
+
                 function initTableDropdownDENew(tableId) {
                     const table = document.getElementById(tableId);
                     if (!table) return;
@@ -42783,7 +42827,17 @@
                         // Account Head column (index 2): show all accounts, no Dr/Cr filtering.
                         if (cellIndex === 2) {
                             activeCellDENew = cell;
-                            await loadPostingLedgersDENew();
+                            const restoreLoading = (!allPostingLedgersDENew.length || !allPostingLedgersSubDENew.length)
+                                ? showCellLoadingDENew(cell, 'Loading account heads…') : () => {};
+                            try {
+                                await loadPostingLedgersDENew();
+                            } catch (error) {
+                                console.error('Unable to load account heads:', error);
+                                alert('Unable to load account heads. Please try again.');
+                                return;
+                            } finally {
+                                restoreLoading();
+                            }
                             row.cells[1].textContent = row.cells[1].textContent.trim() || defaultRowTypeDENew;
                             const opts = allPostingLedgersDENew.map(item => `${item.GLName}`);
                             showDropdownDENew(opts, cell);
@@ -42798,7 +42852,17 @@
                                 return;
                             }
                             activeCellDENew = cell;
-                            await loadPostingLedgersDENew();
+                            const restoreLoading = (!allPostingLedgersDENew.length || !allPostingLedgersSubDENew.length)
+                                ? showCellLoadingDENew(cell, 'Loading sub heads…') : () => {};
+                            try {
+                                await loadPostingLedgersDENew();
+                            } catch (error) {
+                                console.error('Unable to load sub heads:', error);
+                                alert('Unable to load sub heads. Please try again.');
+                                return;
+                            } finally {
+                                restoreLoading();
+                            }
                             const ledger = allPostingLedgersDENew.find(item =>
                                 String(item.GLName || '').trim().toLowerCase() === acchead.toLowerCase() ||
                                 String(item.GLAlias || item.GlAlias || '').trim().toLowerCase() === acchead.toLowerCase()
@@ -42896,7 +42960,7 @@
 
                     if (isSubHeadList) {
                         const header = document.createElement('div');
-                        header.style.cssText = 'display:grid; grid-template-columns:1fr 120px; gap:8px; padding:6px; font-weight:bold; border-bottom:1px solid #ccc;';
+                        header.style.cssText = 'position:sticky; top:0; z-index:1; background:#fff; display:grid; grid-template-columns:1fr 120px; gap:8px; padding:6px; font-weight:bold; border-bottom:1px solid #ccc;';
                         header.innerHTML = '<span>Account Head</span><span>Acc Alias</span>';
                         optionsContainerDENew.appendChild(header);
                     }
