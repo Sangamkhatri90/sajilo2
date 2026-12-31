@@ -135,12 +135,17 @@ app.get("/account/createAccount", async (req, res) => {
 
 
 
+
 app.get("/fetch-fiscal-data", (req, res) => {
+  if (!req.session.userID) {
+    return res.status(401).json({ message: "Not logged in" });
+  }
 
-
-  // Get all organizations
   const orgQuery = `
-    SELECT OrgId, OrgName, DBName, Address1, Address2, Phone1, Phone2, Fax, Email, LastSavedDateTime, Remarks
+    SELECT OrgId, OrgName, DBName, Address1, Phone1, LastSavedDateTime, Remarks,
+           CASE WHEN OBJECT_ID(QUOTENAME(DBName) + '.dbo.tbFiscalYearMaster') IS NOT NULL
+                 AND OBJECT_ID(QUOTENAME(DBName) + '.dbo.tbSystemSettings') IS NOT NULL
+                THEN 1 ELSE 0 END AS IsReady
     FROM SAJILODB.dbo.tbOrgMaster
     WHERE EXISTS (
       SELECT 1
@@ -155,109 +160,70 @@ app.get("/fetch-fiscal-data", (req, res) => {
     ORDER BY LastSavedDateTime;
   `;
 
+  const fail = (err) => {
+    console.error("ERROR fetching fiscal data:", err.message);
+    return res.status(500).send("Error fetching organization data");
+  };
+
   sql.query(connectionString, orgQuery, [req.session.userID], (err, orgResults) => {
-    if (err) {
-      console.error("ERROR fetching organizations:", err.message);
-      return res.status(500).send("Error fetching organization data");
-    }
+    if (err) return fail(err);
 
-    if (!Array.isArray(orgResults) || orgResults.length === 0) {
-      console.log("No organization data found");
-      return res.json([]);
-    }
+    const send = (rows) => {
+      const byId = new Map(rows.map((r) => [r.OrgId, r]));
 
-    const allData = [];
-    let processed = 0;
+      res.json(orgResults.map((org) => {
+        const r = byId.get(org.OrgId);
 
-    orgResults.forEach((org) => {
-      const orgId = org.OrgId;
-      const orgDBName = org.DBName;
-      const orgConnString = createConnectionString(orgDBName);
+        const pick = (date, miti) => {
+          if (!r || !date) return "No date found";
+          return r.DateType === "LD" && miti ? String(miti).trim() : formatDate(date);
+        };
 
-      // Step 1: Fetch DateType from this organization's own DB
-      const dateTypeQuery = `
-        SELECT TOP 1 DateType FROM [${orgDBName}].dbo.tbSystemSettings;
-      `;
+        return {
+          orgid: org.OrgId,
+          orgDb: org.DBName,
+          orgName: org.OrgName,
+          orgAddress: org.Address1,
+          orgPhone: org.Phone1,
+          lastSavedDateTime: formatDate(org.LastSavedDateTime),
+          startDate: pick(r?.StartDate, r?.StartMiti),
+          endDate: pick(r?.EndDate, r?.EndMiti),
+          dateType: r?.DateType || "AD",
+          remarks: org.Remarks,
+        };
+      }));
+    };
 
-      sql.query(orgConnString, dateTypeQuery, (err1, dateTypeResult) => {
-        const dateType = (!err1 && dateTypeResult?.[0]?.DateType) ? dateTypeResult[0].DateType : "AD";
-        // console.log(`OrgId ${orgId} uses date type: ${dateType}`);
+    const fiscalQuery = orgResults
+      .filter((org) => org.IsReady)
+      .map((org) => {
+        const db = `[${org.DBName.replace(/]/g, "]]")}]`;
 
-        // Step 2: Fetch Current Fiscal Year
-        const fiscalYearQuery = `
-          SELECT StartDate, EndDate
-          FROM [${orgDBName}].dbo.tbFiscalYearMaster
-          WHERE CurrentFiscal = 1;
+        return `
+          SELECT ${Number(org.OrgId)} AS OrgId,
+                 ISNULL(s.DateType, 'AD') AS DateType,
+                 f.StartDate, f.EndDate,
+                 sm.M_Miti AS StartMiti, em.M_Miti AS EndMiti
+          FROM (SELECT 1 AS x) AS one
+          OUTER APPLY (SELECT TOP 1 DateType FROM ${db}.dbo.tbSystemSettings) s
+          OUTER APPLY (SELECT TOP 1 StartDate, EndDate FROM ${db}.dbo.tbFiscalYearMaster
+                       WHERE CurrentFiscal = 1) f
+          OUTER APPLY (SELECT TOP 1 M_Miti FROM SAJILODB.dbo.tbLocalDate
+                       WHERE M_date = CAST(f.StartDate AS date)) sm
+          OUTER APPLY (SELECT TOP 1 M_Miti FROM SAJILODB.dbo.tbLocalDate
+                       WHERE M_date = CAST(f.EndDate AS date)) em
         `;
+      })
+      .join(" UNION ALL ");
 
-        sql.query(orgConnString, fiscalYearQuery, (err2, fiscalResult) => {
-          let startDate = "No date found";
-          let endDate = "No date found";
+    if (!fiscalQuery) return send([]);
 
-          if (!err2 && fiscalResult?.length > 0) {
-            const rawStartDate = formatDate(fiscalResult[0].StartDate);
-            const rawEndDate = formatDate(fiscalResult[0].EndDate);
-
-            // If DateType is LD, convert using tbLocalDate in master DB
-            if (dateType === "LD") {
-              const localDateQuery = `
-                SELECT M_date, M_Miti
-                FROM SAJILODB.dbo.tbLocalDate
-                WHERE M_date IN (?, ?);
-              `;
-
-              sql.query(connectionString, localDateQuery, [rawStartDate, rawEndDate], (err3, localDates) => {
-                let startDateLocal = rawStartDate;
-                let endDateLocal = rawEndDate;
-
-                if (!err3 && Array.isArray(localDates)) {
-                  localDates.forEach((row) => {
-                    const rowDate = formatDate(row.M_date);
-                    if (rowDate === rawStartDate && row.M_Miti) startDateLocal = String(row.M_Miti).trim();
-                    if (rowDate === rawEndDate && row.M_Miti) endDateLocal = String(row.M_Miti).trim();
-                  });
-                }
-
-                pushOrgData(startDateLocal, endDateLocal);
-              });
-            } else {
-              // AD: use raw dates
-              pushOrgData(rawStartDate, rawEndDate);
-            }
-          } else {
-            
-            pushOrgData(startDate, endDate);
-          }
-
-          // Helper to accumulate data and return response
-          function pushOrgData(startDateValue, endDateValue) {
-            allData.push({
-              orgid: orgId,
-              orgDb: orgDBName,
-              orgName: org.OrgName,
-              orgAddress: org.Address1,
-              orgPhone: org.Phone1,
-              lastSavedDateTime: formatDate(org.LastSavedDateTime),
-              startDate: startDateValue,
-              endDate: endDateValue,
-              dateType,
-              remarks: org.Remarks
-            });
-
-            processed++;
-            if (processed === orgResults.length) {
-
-              res.json(allData);
-              
-            }
-          }
-        });
-      });
+    sql.query(connectionString, fiscalQuery, (err2, rows) => {
+      if (err2) return fail(err2);
+      send(rows);
     });
   });
 });
-
-
 
 const formatDate = (date) => {
   if (!date) return "No date found";
@@ -346,30 +312,27 @@ app.post("/login", (req, res) => {
 
 // New route to handle database selection
 app.post("/select-database", (req, res) => {
-  const { dbName, startDateInput, endDateInput } = req.body;
-  const username = req.session.username;
-  const userID = req.session.userID;
-  const computerName = os.hostname();
-  const winUserName = os.userInfo().username;
-  const deviceType = req.useragent.isMobile ? 'Mobile' :
-    req.useragent.isTablet ? 'Tablet' :
-      req.useragent.isDesktop ? 'pc' : 'Unknown';
+  const { dbName } = req.body;
+  const { username, userID } = req.session;
 
-  if (!dbName || !startDateInput || !endDateInput) {
-    return res.status(400).json({ 
-      message: "Database and dates are required.", 
-      success: false 
-    });
-  }
+  const fail = (status, message, err) => {
+    if (err) console.error(message, err);
+    return res.status(status).json({ message, success: false });
+  };
 
-  // Get OrgID for the selected database
-  const queryOrgID = `
-    SELECT OrgID
-    FROM tbOrgMaster AS org
+  if (!userID) return fail(401, "Please log in again.");
+  if (!dbName) return fail(400, "Database is required.");
+
+  const orgQuery = `
+    SELECT OrgID, DBName,
+           CASE WHEN OBJECT_ID(QUOTENAME(DBName) + '.dbo.tbFiscalYearMaster') IS NOT NULL
+                 AND OBJECT_ID(QUOTENAME(DBName) + '.dbo.tbSystemSettings') IS NOT NULL
+                THEN 1 ELSE 0 END AS IsReady
+    FROM SAJILODB.dbo.tbOrgMaster AS org
     WHERE org.DBName = ?
       AND EXISTS (
         SELECT 1
-        FROM tbUserMaster AS um
+        FROM SAJILODB.dbo.tbUserMaster AS um
         WHERE um.UserID = ?
           AND (
             LOWER(LTRIM(RTRIM(um.UserName))) = 'admin'
@@ -379,61 +342,388 @@ app.post("/select-database", (req, res) => {
       )
   `;
 
-  sql.query(connectionString, queryOrgID, [dbName, userID], (err, rows) => {
-    if (err) {
-      console.error("Database selection failed:", err);
-      return res.status(500).json({ 
-        message: "Internal server error", 
-        success: false 
-      });
-    }
+  sql.query(connectionString, orgQuery, [dbName, userID], (err, rows) => {
+    if (err) return fail(500, "Database selection failed", err);
+    if (!rows?.length) return fail(403, "You don't have access to this database.");
 
-    if (!rows || rows.length === 0) {
-      console.log("No organization found for:", dbName);
-      return res.status(400).json({
-        message: `No organization found with the name '${dbName}'.`,
+    const { OrgID: orgID, DBName: orgDb, IsReady } = rows[0];
+    const db = `[${orgDb.replace(/]/g, "]]")}]`;
+
+    const showSetup = () =>
+      res.render("FiscalYearInsert", {
+        orgID,
+        dbName: orgDb,
+        username,
+        userID,
+        needsDatabase: !IsReady,
+        message: IsReady ? "Please set up the fiscal year for this organization." : "",
+      });
+
+    if (!IsReady) return showSetup();
+
+    const fiscalQuery = `
+      SELECT ISNULL(s.DateType, 'AD') AS DateType,
+             f.StartDate, f.EndDate,
+             sm.M_Miti AS StartMiti, em.M_Miti AS EndMiti
+      FROM (SELECT 1 AS x) AS one
+      OUTER APPLY (SELECT TOP 1 DateType FROM ${db}.dbo.tbSystemSettings) s
+      OUTER APPLY (SELECT TOP 1 StartDate, EndDate FROM ${db}.dbo.tbFiscalYearMaster
+                   WHERE CurrentFiscal = 1) f
+      OUTER APPLY (SELECT TOP 1 M_Miti FROM SAJILODB.dbo.tbLocalDate
+                   WHERE M_date = CAST(f.StartDate AS date)) sm
+      OUTER APPLY (SELECT TOP 1 M_Miti FROM SAJILODB.dbo.tbLocalDate
+                   WHERE M_date = CAST(f.EndDate AS date)) em
+    `;
+
+    sql.query(connectionString, fiscalQuery, (err2, fiscal) => {
+      if (err2) return fail(500, "Error reading fiscal year", err2);
+
+      const f = fiscal[0];
+      if (!f.StartDate || !f.EndDate) return showSetup();
+
+      const pick = (date, miti) =>
+        f.DateType === "LD" && miti ? String(miti).trim() : formatDate(date);
+
+      const logQuery = `
+        INSERT INTO SAJILODB.dbo.tbUserLog (UserID, OrgID, ComputerName, WinUserName, LoginDateTime)
+        VALUES (?, ?, ?, ?, GETDATE())
+      `;
+
+      sql.query(connectionString, logQuery, [userID, orgID, req.ip, username], (err3) => {
+        if (err3) return fail(500, "Error saving login data", err3);
+
+        req.session.dbName = orgDb;
+        req.session.orgID = orgID;
+        req.session.conn = createConnectionString(orgDb);
+        req.session.selectedStartDateLocal = pick(f.StartDate, f.StartMiti);
+        req.session.selectedEndDateLocal = pick(f.EndDate, f.EndMiti);
+
+        res.redirect("/docclass.html");
+      });
+    });
+  });
+});
+
+const creatingDbs = new Set();
+
+app.post("/clone-database-set-fiscal", async (req, res) => {
+  let responseSent = false;
+  const remark = "Default Ledger Group";
+  const remark2 = "Default Menu";
+  let createdDb = null;
+  let lockedDb = null;
+  const runQuery = (connStr, query, params = []) =>
+    new Promise((resolve, reject) => {
+      sql.query(connStr, query, params, (err, result) => {
+        if (err) return reject(err);
+        resolve(result);
+      });
+    });
+
+  if (!req.session?.loggedIn || !req.session?.userID) {
+    return res.status(401).send({
+      message: "Please sign in before setting up a fiscal year.",
+      success: false,
+    });
+  }
+
+  const {
+    transactionStartDate,
+    fiscalYearStart,
+    fiscalYearEnd,
+    remarks,
+    orgID,
+    dbName,
+    currentFiscalYear,
+  } = req.body;
+
+  if (
+    !fiscalYearStart ||
+    !fiscalYearEnd ||
+    fiscalYearStart === 'No date found' ||
+    fiscalYearEnd === 'No date found'
+  ) {
+    return res.status(400).send({
+      message: 'Fiscal year start and end dates are required.',
+      success: false,
+    });
+  }
+
+  const currentFiscal = currentFiscalYear ? 1 : 0;
+
+  try {
+    const fiscalYearStartNep = convertToNepaliDate(fiscalYearStart);
+    const fiscalYearEndNep = convertToNepaliDate(fiscalYearEnd);
+
+    // Verify organization access and use its canonical database name.
+    const authorizedOrgResult = await runQuery(connectionString, `
+      SELECT org.OrgID, org.DBName
+      FROM tbOrgMaster AS org
+      WHERE org.OrgID = ?
+        AND EXISTS (
+          SELECT 1
+          FROM tbUserMaster AS um
+          WHERE um.UserID = ?
+            AND (
+              LOWER(LTRIM(RTRIM(um.UserName))) = 'admin'
+              OR (',' + REPLACE(ISNULL(um.Organization, ''), ' ', '') + ',')
+                 LIKE '%,' + CONVERT(varchar(20), org.OrgID) + ',%'
+            )
+        )
+    `, [orgID, req.session.userID]);
+
+    if (!Array.isArray(authorizedOrgResult) || authorizedOrgResult.length === 0) {
+      return res.status(403).send({
+        message: "You are not authorized to set up this organization's fiscal year.",
         success: false,
       });
     }
 
-    const orgID = rows[0].OrgID;
-
-    // If no dates found, show FiscalYearInsert form instead of error
-    if (startDateInput === "No date found" || endDateInput === "No date found") {
-      return res.render('FiscalYearInsert', { 
-        orgID: orgID, 
-        dbName: dbName,
-        username: username,
-        userID: userID,
-        message: 'Please set up fiscal year dates for this organization.'
+    const authorizedOrg = authorizedOrgResult[0];
+    if (!dbName || dbName !== authorizedOrg.DBName) {
+      return res.status(400).send({
+        message: "The selected organization and database do not match.",
+        success: false,
       });
     }
+    const CDBName = authorizedOrg.DBName;
+    if (!/^[A-Za-z0-9_]+$/.test(CDBName)) {
+      return res.status(400).send({ message: "Invalid database name.", success: false });
+    }
 
-    // Insert login log entry
-    const logQuery = `
-      INSERT INTO tbUserLog (UserID, OrgID, ComputerName, WinUserName, LoginDateTime)
-      VALUES (?, ?, ?, ?, GETDATE())
+    if (creatingDbs.has(CDBName)) {
+      return res.status(409).send({ message: "Setup is already running. Please wait.", success: false });
+    }
+    creatingDbs.add(CDBName);
+    lockedDb = CDBName;
+
+    const found = await runQuery(connectionString,
+      `SELECT name FROM sys.databases WHERE name = ?`, [CDBName]);
+    const databaseExists = found.length > 0;
+    const targetConnString = createConnectionString(CDBName);
+
+    const isComplete = async () => {
+      const rows = await runQuery(connectionString, `
+        SELECT CASE WHEN OBJECT_ID(?) IS NOT NULL AND OBJECT_ID(?) IS NOT NULL
+               THEN 1 ELSE 0 END AS ok
+      `, [`${CDBName}.dbo.tbFiscalYearMaster`, `${CDBName}.dbo.tbVdcMaster`]);
+      return rows[0].ok === 1;
+    };
+
+    if (!databaseExists) {
+      await runQuery(connectionString, `CREATE DATABASE [${CDBName}]`);
+      createdDb = CDBName;
+
+      const script = fs.readFileSync('./sqlscriptFlongIN/cloneTables.sql', 'utf-8')
+        .replace(/\$\{CDBName\}/g, CDBName);
+      await runQuery(targetConnString, script);
+    }
+
+    // tbVdcMaster is the last table in the script
+    if (!(await isComplete())) {
+      throw new Error(`Database ${CDBName} is incomplete`);
+    }
+
+    // 5️⃣ Insert Local Dates into MainDB if missing
+    const insertLocalDateIfMissing = async (dateValue, mitiValue) => {
+      const query = `
+        IF NOT EXISTS (SELECT 1 FROM tbLocalDate WHERE M_date = ?)
+        INSERT INTO tbLocalDate (M_date, M_Miti) VALUES (?, ?);
+      `;
+      await runQuery(connectionString, query, [dateValue, dateValue, mitiValue]);
+    };
+
+    await insertLocalDateIfMissing(fiscalYearStart, fiscalYearStartNep);
+    await insertLocalDateIfMissing(fiscalYearEnd, fiscalYearEndNep);
+
+    // 6️⃣ Insert Fiscal Year into org DB
+    const isCurrent = databaseExists ? currentFiscal : 1;
+    const fiscalYearInsertQuery = `
+      INSERT INTO [${CDBName}].dbo.tbFiscalYearMaster (TransactionStartDate, CurrentFiscal, StartDate, EndDate,
+        LastSavedBy, LastSavedDateTime, Remarks)
+      VALUES (?, ?, ?, ?, ?, GETDATE(), ?);
     `;
 
-    sql.query(connectionString, logQuery, [userID, orgID, computerName, winUserName], (err) => {
-      if (err) {
-        console.error("Error saving login log:", err);
-        return res.status(500).json({ 
-          message: "Error saving login data", 
-          success: false 
-        });
+    // 1. Unmark all old rows
+    if (isCurrent) {
+      await runQuery(targetConnString,
+        `UPDATE [${CDBName}].dbo.tbFiscalYearMaster SET CurrentFiscal = 0`);
+    }
+
+    // 2. Do these dates already exist?
+    const existing = await runQuery(targetConnString,
+      `SELECT 1 FROM [${CDBName}].dbo.tbFiscalYearMaster
+       WHERE StartDate = ? AND EndDate = ?`,
+      [fiscalYearStart, fiscalYearEnd]);
+
+    if (existing.length === 0) {
+      // 3a. No: add a new row
+      await runQuery(targetConnString, fiscalYearInsertQuery,
+        [transactionStartDate, isCurrent, fiscalYearStart, fiscalYearEnd, null, remarks]);
+    } else if (isCurrent) {
+      // 3b. Yes: mark that row as current again
+      await runQuery(targetConnString,
+        `UPDATE [${CDBName}].dbo.tbFiscalYearMaster SET CurrentFiscal = 1
+         WHERE StartDate = ? AND EndDate = ?`,
+        [fiscalYearStart, fiscalYearEnd]);
+    }
+
+    if (!databaseExists) {
+      // 7️⃣ Insert Ledger Group
+      await runQuery(targetConnString, `
+        INSERT INTO [${CDBName}].dbo.tbLedgerGroup
+        (GrpName, GrpAlias, AltAlias, MGrpID, Remarks, IEAL, GrpCategory)
+        VALUES
+        ('Liabilities', '', ?, 1, ?, 'L','O'),
+        ('Assets', '', ?, 2, ?, 'A', 'O'),
+        ('Expenditure', '', ?, 3, ?, 'E','O'),
+        ('Income', '', ?, 4, ?, 'I', 'O');
+      `, [null, remark, null, remark, null, remark, null, remark]);
+
+      // 8️⃣ Insert User Defined Voucher
+      await runQuery(targetConnString, `
+        INSERT INTO [${CDBName}].dbo.tbUserDefinedVoucher
+        (  MenuName, Alias, DebitSide, CreditSide, MenuOrder, AllowAdjustment, ShowTACode, Remarks, Entrytype,
+    SingleSide, DefaultPrintDesign, EnglishMenuName, PrintReceipt , DebitSideSL, CreditSideSL)
+       VALUES
+    ('Journal Voucher', 'JV', 'All', 'All', 1, ?, ?, ?, 'Journal', 'All', ?, 'Journal Voucher', ?, ?, ?),
+    ('Receipt Voucher', 'RV', 'All', 'All', 3, ?, ?, ?, 'Cash Bank', 'Cash Bank', ?, 'Receipt Voucher', ?, ?, ?),
+    ('Payment Voucher', 'PV', 'All', 'All', 4, ?, ?, ?, 'Cash Bank', 'Cash BanK', ?, 'Payment Voucher', ?, ?, ?),
+    ('Opening Balance', 'OB', 'All', 'All', 0, ?, ?, ?, 'Journal', 'All', ?, 'Opening Balance', ?, ?, ?),
+    ('Auto Journal ', 'AJ', 'All', 'All', 0, ?, ?, ?, 'Journal', 'All', ?, 'Auto Journal', ?, ?, ?),
+    ('Transaction', 'TR', 'All', 'All', 2, ?, ?, ?, 'Cash Transaction', 'Cash Bank', ?, 'Transaction', ?, ?, ?),
+    ('Collection', 'CS', 'All', 'All', 5, ?, ?, ?, 'Collection Sheet', 'Cash Bank', ?, 'Collection', ?, ?, ?),
+    ('Distribution', 'WS', 'All', 'All', 6, ?, ?, ?, 'Withdraw Sheet', 'Cash Bank', ?, 'Distribution', ?, ?, ?),
+    ('Interest Posting', 'CS', 'All', 'All', 7, ?, ?, ?, 'Journal', 'All', ?, 'Interest Posting', ?, ?, ?);
+      `, [
+        null,
+        null,
+        remark2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        remark2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        remark2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        remark2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        remark2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        remark2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        remark2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        remark2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        remark2,
+        null,
+        null,
+        null,
+        null
+      ]);
+
+      // 9️⃣ Insert Auto Number Settings
+      await runQuery(targetConnString, `
+        INSERT INTO [${CDBName}].dbo.tbAutoNumberSetting
+        (VoucherId, Category, StartDate, EndDate, Prefix, Suffix, StartFrom, EndTo, BodyLength, FillChar)
+        VALUES
+        (1,'Default',?,?,'JV','',0,9999999,6,0),
+        (3,'Default',?,?,'PV','',0,9999999,6,0),
+        (2,'Default',?,?,'RV','',0,9999999,6,0),
+        (?,'Default',?,?,'CB','',0,9999999,6,0),
+        (7,'Default',?,?,'CL','',0,9999999,6,0),
+        (6,'Default',?,?,'DR','',0,9999999,6,0),
+        (8,'Default',?,?,'TR','',0,9999999,6,0);
+      `, [
+        fiscalYearStart, fiscalYearEnd,
+        fiscalYearStart, fiscalYearEnd,
+        fiscalYearStart, fiscalYearEnd,
+        5, fiscalYearStart, fiscalYearEnd,
+        fiscalYearStart, fiscalYearEnd,
+        fiscalYearStart, fiscalYearEnd,
+        fiscalYearStart, fiscalYearEnd,
+      ]);
+    }
+
+    // ✅ Final Success Response
+    if (!responseSent) {
+      responseSent = true;
+      
+      // Set up session variables for the selected database
+      req.session.dbName = CDBName;
+        req.session.conn = `Server=localhost;Database=${dbName};UID=sa;PWD=123;Driver={ODBC Driver 17 for SQL Server};`;
+      req.session.conn = createConnectionString(CDBName);
+      req.session.selectedStartDateLocal = fiscalYearStart;
+      req.session.selectedEndDateLocal = fiscalYearEnd;
+      req.session.orgID = authorizedOrg.OrgID;
+      
+      // If AJAX request, return JSON
+      if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
+        res.status(200).send({ message: "Fiscal Year Setup Success", success: true });
+      } else {
+        // Form submission - redirect to main page
+        res.redirect('/docclass.html');
       }
+    }
 
-      // Store database info in session
-      req.session.dbName = dbName;
-      req.session.conn = createConnectionString(dbName);
-      req.session.selectedStartDateLocal = startDateInput;
-      req.session.selectedEndDateLocal = endDateInput;
+  } catch (err) {
+    console.error("❌ Error:", err);
 
-      console.log('Database selection successful for user:', username, 'Database:', dbName);
-      return res.redirect('/docclass.html');
-    });
-  });
+    if (createdDb) {
+      try {
+        await runQuery(connectionString,
+          `ALTER DATABASE [${createdDb}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE`);
+        await runQuery(connectionString, `DROP DATABASE [${createdDb}]`);
+      } catch (cleanupErr) {
+        console.error("Cleanup failed:", cleanupErr);
+      }
+    }
+
+    if (!responseSent) {
+      res.status(500).send({ message: "Database setup failed.", success: false });
+    }
+  } finally {
+    if (lockedDb) creatingDbs.delete(lockedDb);
+  }
 });
 
 app.post("/logout", (req, res) => {
@@ -10370,287 +10660,7 @@ app.post("/search-rebate-setting", (req, res) => {
   });
 });
 
-app.post("/clone-database-set-fiscal", async (req, res) => {
-  let responseSent = false;
-  const remark = "Default Ledger Group";
-  const remark2 = "Default Menu";
 
-  if (!req.session?.loggedIn || !req.session?.userID) {
-    return res.status(401).send({
-      message: "Please sign in before setting up a fiscal year.",
-      success: false,
-    });
-  }
-
-  const {
-    transactionStartDate,
-    fiscalYearStart,
-    fiscalYearEnd,
-    remarks,
-    orgID,
-    dbName,
-    currentFiscalYear,
-  } = req.body;
-
-  if (
-    !fiscalYearStart ||
-    !fiscalYearEnd ||
-    fiscalYearStart === 'No date found' ||
-    fiscalYearEnd === 'No date found'
-  ) {
-    return res.status(400).send({
-      message: 'Fiscal year start and end dates are required.',
-      success: false,
-    });
-  }
-
-  const currentFiscal = currentFiscalYear ? 1 : 0;
-
-  try {
-    const fiscalYearStartNep = convertToNepaliDate(fiscalYearStart);
-    const fiscalYearEndNep = convertToNepaliDate(fiscalYearEnd);
-    // Helper: SQL Query Promise Wrapper
-    const runQuery = (connStr, query, params = []) =>
-      new Promise((resolve, reject) => {
-        sql.query(connStr, query, params, (err, result) => {
-          if (err) return reject(err);
-          resolve(result);
-        });
-      });
-
-    // Verify organization access and use its canonical database name.
-    const authorizedOrgResult = await runQuery(connectionString, `
-      SELECT org.OrgID, org.DBName
-      FROM tbOrgMaster AS org
-      WHERE org.OrgID = ?
-        AND EXISTS (
-          SELECT 1
-          FROM tbUserMaster AS um
-          WHERE um.UserID = ?
-            AND (
-              LOWER(LTRIM(RTRIM(um.UserName))) = 'admin'
-              OR (',' + REPLACE(ISNULL(um.Organization, ''), ' ', '') + ',')
-                 LIKE '%,' + CONVERT(varchar(20), org.OrgID) + ',%'
-            )
-        )
-    `, [orgID, req.session.userID]);
-
-    if (!Array.isArray(authorizedOrgResult) || authorizedOrgResult.length === 0) {
-      return res.status(403).send({
-        message: "You are not authorized to set up this organization's fiscal year.",
-        success: false,
-      });
-    }
-
-    const authorizedOrg = authorizedOrgResult[0];
-    if (!dbName || dbName !== authorizedOrg.DBName) {
-      return res.status(400).send({
-        message: "The selected organization and database do not match.",
-        success: false,
-      });
-    }
-    const CDBName = authorizedOrg.DBName;
-
-    // Get the main existing database.
-    const mainDBResult = await runQuery(connectionString, `SELECT DBName FROM tbOrgMaster WHERE OrgId = 1`);
-    const existingDatabase = mainDBResult[0].DBName;
-    const connectionString1 = `Server=localhost;Database=${existingDatabase};user=sa;password=123;Trusted_Connection=Yes;Driver={SQL Server Native Client 11.0};`;
-
-    // 3️⃣ Check if the org database already exists
-    const dbExistsResult = await runQuery(connectionString1,
-      `SELECT name FROM master.sys.databases WHERE name = ?`,
-      [CDBName]
-    );
-    const databaseExists = Array.isArray(dbExistsResult) && dbExistsResult.length > 0;
-    const targetConnString = createConnectionString(CDBName);
-
-    if (!databaseExists) {
-      // Create database and clone tables only when the org DB is missing
-      await runQuery(connectionString1, `CREATE DATABASE [${CDBName}]`);
-
-      const sqlFilePath = './sqlscriptFlongIN/cloneTables.sql';
-      let cloneTablesSQL = fs.readFileSync(sqlFilePath, 'utf-8');
-      cloneTablesSQL = `USE [${CDBName}];\n` +
-        cloneTablesSQL.replace(/\$\{CDBName\}/g, CDBName).replace(/\$\{existingDatabase\}/g, existingDatabase);
-      await runQuery(connectionString1, cloneTablesSQL);
-    } else {
-      console.log(`Database ${CDBName} already exists. Skipping create/clone steps.`);
-    }
-
-    // 5️⃣ Insert Local Dates into MainDB if missing
-    const insertLocalDateIfMissing = async (dateValue, mitiValue) => {
-      const query = `
-        IF NOT EXISTS (SELECT 1 FROM tbLocalDate WHERE M_date = ?)
-        INSERT INTO tbLocalDate (M_date, M_Miti) VALUES (?, ?);
-      `;
-      await runQuery(connectionString, query, [dateValue, dateValue, mitiValue]);
-    };
-
-    await insertLocalDateIfMissing(fiscalYearStart, fiscalYearStartNep);
-    await insertLocalDateIfMissing(fiscalYearEnd, fiscalYearEndNep);
-
-    // 6️⃣ Insert Fiscal Year into org DB
-    const fiscalYearInsertQuery = `
-      INSERT INTO [${CDBName}].dbo.tbFiscalYearMaster (TransactionStartDate, CurrentFiscal, StartDate, EndDate,
-        LastSavedBy, LastSavedDateTime, Remarks)
-      VALUES (?, ?, ?, ?, ?, GETDATE(), ?);
-    `;
-
-    const fiscalYearExistsResult = await runQuery(targetConnString, `
-      SELECT 1 FROM [${CDBName}].dbo.tbFiscalYearMaster
-      WHERE StartDate = ? AND EndDate = ?
-    `, [fiscalYearStart, fiscalYearEnd]);
-
-    if (Array.isArray(fiscalYearExistsResult) && fiscalYearExistsResult.length === 0) {
-      await runQuery(targetConnString, fiscalYearInsertQuery, [transactionStartDate, currentFiscal, fiscalYearStart, fiscalYearEnd, null, remarks]);
-    } else {
-      console.log(`Fiscal year already exists for ${CDBName}. Skipping duplicate insert.`);
-    }
-
-    if (!databaseExists) {
-      // 7️⃣ Insert Ledger Group
-      await runQuery(connectionString1, `
-        INSERT INTO [${CDBName}].dbo.tbLedgerGroup
-        (GrpName, GrpAlias, AltAlias, MGrpID, Remarks, IEAL, GrpCategory)
-        VALUES
-        ('Liabilities', '', ?, 1, ?, 'L','O'),
-        ('Assets', '', ?, 2, ?, 'A', 'O'),
-        ('Expenditure', '', ?, 3, ?, 'E','O'),
-        ('Income', '', ?, 4, ?, 'I', 'O');
-      `, [null, remark, null, remark, null, remark, null, remark]);
-
-      // 8️⃣ Insert User Defined Voucher
-      await runQuery(connectionString1, `
-        INSERT INTO [${CDBName}].dbo.tbUserDefinedVoucher
-        (  MenuName, Alias, DebitSide, CreditSide, MenuOrder, AllowAdjustment, ShowTACode, Remarks, Entrytype,
-    SingleSide, DefaultPrintDesign, EnglishMenuName, PrintReceipt , DebitSideSL, CreditSideSL)
-       VALUES
-    ('Journal Voucher', 'JV', 'All', 'All', 1, ?, ?, ?, 'Journal', 'All', ?, 'Journal Voucher', ?, ?, ?),
-    ('Receipt Voucher', 'RV', 'All', 'All', 3, ?, ?, ?, 'Cash Bank', 'Cash Bank', ?, 'Receipt Voucher', ?, ?, ?),
-    ('Payment Voucher', 'PV', 'All', 'All', 4, ?, ?, ?, 'Cash Bank', 'Cash BanK', ?, 'Payment Voucher', ?, ?, ?),
-    ('Opening Balance', 'OB', 'All', 'All', 0, ?, ?, ?, 'Journal', 'All', ?, 'Opening Balance', ?, ?, ?),
-    ('Auto Journal ', 'AJ', 'All', 'All', 0, ?, ?, ?, 'Journal', 'All', ?, 'Auto Journal', ?, ?, ?),
-    ('Transaction', 'TR', 'All', 'All', 2, ?, ?, ?, 'Cash Transaction', 'Cash Bank', ?, 'Transaction', ?, ?, ?),
-    ('Collection', 'CS', 'All', 'All', 5, ?, ?, ?, 'Collection Sheet', 'Cash Bank', ?, 'Collection', ?, ?, ?),
-    ('Distribution', 'WS', 'All', 'All', 6, ?, ?, ?, 'Withdraw Sheet', 'Cash Bank', ?, 'Distribution', ?, ?, ?),
-    ('Interest Posting', 'CS', 'All', 'All', 7, ?, ?, ?, 'Journal', 'All', ?, 'Interest Posting', ?, ?, ?);
-      `, [
-        null,
-        null,
-        remark2,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        remark2,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        remark2,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        remark2,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        remark2,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        remark2,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        remark2,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        remark2,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        remark2,
-        null,
-        null,
-        null,
-        null
-      ]);
-
-      // 9️⃣ Insert Auto Number Settings
-      await runQuery(connectionString1, `
-        INSERT INTO [${CDBName}].dbo.tbAutoNumberSetting
-        (VoucherId, Category, StartDate, EndDate, Prefix, Suffix, StartFrom, EndTo, BodyLength, FillChar)
-        VALUES
-        (1,'Default',?,?,'JV','',0,9999999,6,0),
-        (3,'Default',?,?,'PV','',0,9999999,6,0),
-        (2,'Default',?,?,'RV','',0,9999999,6,0),
-        (?,'Default',?,?,'CB','',0,9999999,6,0),
-        (7,'Default',?,?,'CL','',0,9999999,6,0),
-        (6,'Default',?,?,'DR','',0,9999999,6,0),
-        (8,'Default',?,?,'TR','',0,9999999,6,0);
-      `, [
-        fiscalYearStart, fiscalYearEnd,
-        fiscalYearStart, fiscalYearEnd,
-        fiscalYearStart, fiscalYearEnd,
-        5, fiscalYearStart, fiscalYearEnd,
-        fiscalYearStart, fiscalYearEnd,
-        fiscalYearStart, fiscalYearEnd,
-        fiscalYearStart, fiscalYearEnd,
-      ]);
-    }
-
-    // ✅ Final Success Response
-    if (!responseSent) {
-      responseSent = true;
-      
-      // Set up session variables for the selected database
-      req.session.dbName = CDBName;
-        req.session.conn = `Server=localhost;Database=${dbName};UID=sa;PWD=123;Driver={ODBC Driver 17 for SQL Server};`;
-      req.session.conn = createConnectionString(CDBName);
-      req.session.selectedStartDateLocal = fiscalYearStart;
-      req.session.selectedEndDateLocal = fiscalYearEnd;
-      req.session.orgID = authorizedOrg.OrgID;
-      
-      // If AJAX request, return JSON
-      if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
-        res.status(200).send({ message: "Fiscal Year Setup Success", success: true });
-      } else {
-        // Form submission - redirect to main page
-        res.redirect('/docclass.html');
-      }
-    }
-
-  } catch (err) {
-    console.error("❌ Error:", err);
-    if (!responseSent) {
-      res.status(500).send({ message: "Internal Server Error", error: err.message, success: false });
-    }
-  }
-});
 
 
 app.post("/search-cheque-issue", (req, res) => {
@@ -26368,9 +26378,14 @@ app.post("/search-collection-voucher", async (req, res) => {
     CVMAmountOP,
     CVMShowlog,
     CVMCollector,
-    CVMTrash
+    CVMTrash,
+    page: requestedPage,
+    pageSize: requestedPageSize
 
   } = req.body;
+  const pageSize = Math.min(Math.max(parseInt(requestedPageSize, 10) || 200, 1), 500);
+  const page = Math.max(parseInt(requestedPage, 10) || 1, 1);
+  const offset = (page - 1) * pageSize;
 
   const CVMDateFromm = CVMDateFrom ? CVMDateFrom.replace(/-/g, '/') : null;
   const CVMDateToo = CVMDateTo ? CVMDateTo.replace(/-/g, '/') : null;
@@ -26411,6 +26426,7 @@ app.post("/search-collection-voucher", async (req, res) => {
 
     let query = `
       SELECT 
+        COUNT(*) OVER() AS TotalRows,
         m.JournalID,
         m.VoucherNo,
         m.TransType,
@@ -26597,7 +26613,8 @@ sl.SLName,
       params.push(CVMAmount);
     }
 
-    const finalQuery = query + joinClauses + fromToFilter;
+    const finalQuery = query + joinClauses + fromToFilter + " ORDER BY m.JournalID DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+    params.push(offset, pageSize);
 
     console.log("Final Query:", finalQuery);
     console.log("Params:", params);
@@ -26607,7 +26624,7 @@ sl.SLName,
         console.error("Database Query Error:", err);
         return res.status(500).json({ error: "Database error" });
       }
-      res.json(rows);
+      res.json({ results: rows, totalRows: rows[0]?.TotalRows || 0, page, pageSize });
     });
   });
 });
@@ -26629,9 +26646,14 @@ app.post("/search-distribution-voucher", async (req, res) => {
     DVMEnteryLog,
     DVMTrash,
     DVMSubLedger,
-    DVMCollector
+    DVMCollector,
+    page: requestedPage,
+    pageSize: requestedPageSize
 
   } = req.body;
+  const pageSize = Math.min(Math.max(parseInt(requestedPageSize, 10) || 200, 1), 500);
+  const page = Math.max(parseInt(requestedPage, 10) || 1, 1);
+  const offset = (page - 1) * pageSize;
 
   const useDVMDateRange = ['on', '1', 'true'].includes(String(DVMUseDateRange || '').toLowerCase());
   const DVMDateFromm = DVMDateFrom ? DVMDateFrom.replace(/-/g, '/') : null;
@@ -26679,6 +26701,7 @@ app.post("/search-distribution-voucher", async (req, res) => {
 
     let query = `
       SELECT 
+        COUNT(*) OVER() AS TotalRows,
         m.JournalID,
         m.VoucherNo,
         m.TransType,
@@ -26865,7 +26888,8 @@ sl.SLName,
       params.push(DVMAmount);
     }
 
-    const finalQuery = query + joinClauses + fromToFilter;
+    const finalQuery = query + joinClauses + fromToFilter + " ORDER BY m.JournalID DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+    params.push(offset, pageSize);
 
     console.log("Final Query:", finalQuery);
     console.log("Params:", params);
@@ -26875,7 +26899,7 @@ sl.SLName,
         console.error("Database Query Error:", err);
         return res.status(500).json({ error: "Database error" });
       }
-      res.json(rows);
+      res.json({ results: rows, totalRows: rows[0]?.TotalRows || 0, page, pageSize });
     });
   });
 });

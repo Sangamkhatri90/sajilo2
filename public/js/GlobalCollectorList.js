@@ -96,6 +96,7 @@
                 }
 
                 function positionJournalVoucherCollectorSearchList(inputId, listId, listElement) {
+                    if (listElement.closest('.mw-suggestion-field')) return;
                     if (listId === 'CollectorsListForDEJVMsearchDIV') return;
                     const input = document.getElementById(inputId);
                     const searchPanel = document.getElementById('jv-search');
@@ -140,6 +141,7 @@
                     { inputId: 'DEJVcopyCollector', listId: 'collectorClassDEJVMcopy' },
                     { inputId: 'DERVMcopyCollector', listId: 'collectorClassDERVMcopy' },
                     { inputId: 'PCollector', listId: 'NewAccCollectorsList' },
+                    { inputId: 'Distributionmastersearchcollector', listId: 'Distributionmastersearchcollectordiv' },
                 ];
 
                 // Attach events for all fields (single fetch for all)

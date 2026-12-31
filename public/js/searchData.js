@@ -2749,11 +2749,18 @@ document.getElementById("pvmsearchForm").addEventListener("submit", function (ev
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
     })
-        .then(response => response.json())
+        .then(async response => {
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload?.error || "Unable to load voucher results.");
+            return payload;
+        })
         .then(payload => {
             paymentVoucherPage = Number(payload?.page) || paymentVoucherPage;
-            paymentVoucherTotalRows = Number(payload?.totalRows) || 0;
-            const results = payload?.results;
+            const legacyResults = Array.isArray(payload) ? payload : null;
+            paymentVoucherTotalRows = Number(payload?.totalRows) || legacyResults?.length || 0;
+            const results = legacyResults
+                ? legacyResults.slice((paymentVoucherPage - 1) * paymentVoucherPageSize, paymentVoucherPage * paymentVoucherPageSize)
+                : payload?.results;
             if (!Array.isArray(results)) {
                 throw new Error(payload?.error || "Unable to load voucher results.");
             }
@@ -2931,23 +2938,70 @@ document.getElementById("depvmRowsPerPage")?.addEventListener("change", event =>
 
 //collection voucher
 
-document.getElementById("colmsearchForm").addEventListener("submit", function (event) {
-    event.preventDefault();
+let collectionVoucherPage = 1;
+let collectionVoucherTotalRows = 0;
+let collectionVoucherSearch = null;
+let collectionVoucherLoadingTimer;
 
-    const formData = new FormData(event.target);
-    const data = Object.fromEntries(formData);
+function setCollectionVoucherLoading(active) {
+    const overlay = document.getElementById("decmLoadingOverlay");
+    const bar = overlay.querySelector(".tm-loading-bar");
+    const percent = overlay.querySelector(".tm-loading-percent");
+    clearInterval(collectionVoucherLoadingTimer);
+    if (active) {
+        let progress = 8;
+        percent.textContent = "8%";
+        bar.style.width = "8%";
+        overlay.style.display = "flex";
+        collectionVoucherLoadingTimer = setInterval(() => {
+            progress = Math.min(88, progress + 4);
+            percent.textContent = `${progress}%`;
+            bar.style.width = `${progress}%`;
+        }, 160);
+    } else {
+        percent.textContent = "100%";
+        bar.style.width = "100%";
+        setTimeout(() => { overlay.style.display = "none"; }, 120);
+    }
+}
 
+function updateCollectionVoucherPagination() {
+    const pageSize = Number(document.getElementById("decmRowsPerPage").value) || 200;
+    const pages = Math.ceil(collectionVoucherTotalRows / pageSize);
+    const pageSelect = document.getElementById("decmPageSelect");
+    pageSelect.innerHTML = "";
+    for (let page = 1; page <= pages; page++) {
+        const option = document.createElement("option");
+        option.value = page;
+        option.textContent = page;
+        pageSelect.appendChild(option);
+    }
+    pageSelect.value = collectionVoucherPage;
+    pageSelect.disabled = pages <= 1;
+    document.getElementById("decmPreviousPage").disabled = collectionVoucherPage <= 1;
+    document.getElementById("decmNextPage").disabled = pages === 0 || collectionVoucherPage >= pages;
+    document.getElementById("decmPageCount").textContent = `/ ${pages}`;
+    document.getElementById("decmPageStatus").textContent = collectionVoucherTotalRows
+        ? `${collectionVoucherTotalRows} rows` : "No results";
+}
+
+function fetchCollectionVoucherPage(page) {
+    collectionVoucherPage = page;
+    setCollectionVoucherLoading(true);
     fetch("/search-collection-voucher", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+            ...collectionVoucherSearch,
+            page,
+            pageSize: Number(document.getElementById("decmRowsPerPage").value) || 200,
+        }),
     })
         .then(response => response.json())
-        .then(results => {
-            if (!Array.isArray(results)) {
-                console.error("Expected an array but got:", results);
-                return;
-            }
+        .then(payload => {
+            if (!payload || !Array.isArray(payload.results)) throw new Error("Unexpected collection voucher response");
+            collectionVoucherTotalRows = payload.totalRows || 0;
+            const results = payload.results;
 
             const checkbox = document.getElementById("CVMShowlog");
             const table = document.getElementById("CVMTablevalues");
@@ -3001,11 +3055,12 @@ document.getElementById("colmsearchForm").addEventListener("submit", function (e
             results.forEach((row, index) => {
                 const tr = document.createElement("tr");
                 tr.dataset.journalId = row.JournalID || '';
+                const serial = (collectionVoucherPage - 1) * (Number(document.getElementById("decmRowsPerPage").value) || 200) + index + 1;
 
                 if (checkbox.checked) {
                     // ✅ Checked: full log columns
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${serial}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${row.TotalCrAmount}</td>
@@ -3025,7 +3080,7 @@ document.getElementById("colmsearchForm").addEventListener("submit", function (e
                 } else {
                     // ✅ Unchecked: simpler row
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${serial}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${row.TotalCrAmount}</td>
@@ -3057,32 +3112,103 @@ document.getElementById("colmsearchForm").addEventListener("submit", function (e
             }
 
             tbody.appendChild(totalRow);
+            updateCollectionVoucherPagination();
         })
         .catch(err => console.error("Error fetching results:", err))
-        .finally(() => window.dispatchEvent(new CustomEvent('collection-voucher-search-finished')));
+        .finally(() => {
+            setCollectionVoucherLoading(false);
+            window.dispatchEvent(new CustomEvent('collection-voucher-search-finished'));
+        });
+}
+
+document.getElementById("colmsearchForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    collectionVoucherSearch = Object.fromEntries(new FormData(event.target));
+    fetchCollectionVoucherPage(1);
+});
+
+document.getElementById("decmRowsPerPage").addEventListener("change", () => {
+    if (collectionVoucherSearch) fetchCollectionVoucherPage(1);
+});
+document.getElementById("decmPreviousPage").addEventListener("click", () => {
+    if (collectionVoucherSearch && collectionVoucherPage > 1) fetchCollectionVoucherPage(collectionVoucherPage - 1);
+});
+document.getElementById("decmNextPage").addEventListener("click", () => {
+    const pages = Math.ceil(collectionVoucherTotalRows / Number(document.getElementById("decmRowsPerPage").value));
+    if (collectionVoucherSearch && collectionVoucherPage < pages) fetchCollectionVoucherPage(collectionVoucherPage + 1);
+});
+document.getElementById("decmPageSelect").addEventListener("change", event => {
+    if (collectionVoucherSearch) fetchCollectionVoucherPage(Number(event.target.value));
 });
 
 
 
 //distribution voucher
 
-document.getElementById("dimsearchForm").addEventListener("submit", function (event) {
-    event.preventDefault();
+let distributionVoucherPage = 1;
+let distributionVoucherTotalRows = 0;
+let distributionVoucherSearch = null;
+let distributionVoucherLoadingTimer;
 
-    const formData = new FormData(event.target);
-    const data = Object.fromEntries(formData);
+function setDistributionVoucherLoading(active) {
+    const overlay = document.getElementById("dedmLoadingOverlay");
+    const bar = overlay.querySelector(".tm-loading-bar");
+    const percent = overlay.querySelector(".tm-loading-percent");
+    clearInterval(distributionVoucherLoadingTimer);
+    if (active) {
+        let progress = 8;
+        percent.textContent = "8%";
+        bar.style.width = "8%";
+        overlay.style.display = "flex";
+        distributionVoucherLoadingTimer = setInterval(() => {
+            progress = Math.min(88, progress + 4);
+            percent.textContent = `${progress}%`;
+            bar.style.width = `${progress}%`;
+        }, 160);
+    } else {
+        percent.textContent = "100%";
+        bar.style.width = "100%";
+        setTimeout(() => { overlay.style.display = "none"; }, 120);
+    }
+}
 
+function updateDistributionVoucherPagination() {
+    const pageSize = Number(document.getElementById("dedmRowsPerPage").value) || 200;
+    const pages = Math.ceil(distributionVoucherTotalRows / pageSize);
+    const pageSelect = document.getElementById("dedmPageSelect");
+    pageSelect.innerHTML = "";
+    for (let page = 1; page <= pages; page++) {
+        const option = document.createElement("option");
+        option.value = page;
+        option.textContent = page;
+        pageSelect.appendChild(option);
+    }
+    pageSelect.value = distributionVoucherPage;
+    pageSelect.disabled = pages <= 1;
+    document.getElementById("dedmPreviousPage").disabled = distributionVoucherPage <= 1;
+    document.getElementById("dedmNextPage").disabled = pages === 0 || distributionVoucherPage >= pages;
+    document.getElementById("dedmPageCount").textContent = `/ ${pages}`;
+    document.getElementById("dedmPageStatus").textContent = distributionVoucherTotalRows
+        ? `${distributionVoucherTotalRows} rows` : "No results";
+}
+
+function fetchDistributionVoucherPage(page) {
+    distributionVoucherPage = page;
+    setDistributionVoucherLoading(true);
     fetch("/search-distribution-voucher", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+            ...distributionVoucherSearch,
+            page,
+            pageSize: Number(document.getElementById("dedmRowsPerPage").value) || 200,
+        }),
     })
         .then(response => response.json())
-        .then(results => {
-            if (!Array.isArray(results)) {
-                console.error("Expected an array but got:", results);
-                return;
-            }
+        .then(payload => {
+            if (!payload || !Array.isArray(payload.results)) throw new Error("Unexpected distribution voucher response");
+            distributionVoucherTotalRows = payload.totalRows || 0;
+            const results = payload.results;
 
             const checkbox = document.getElementById("DVMShowLog");
             const table = document.getElementById("DVMTablevalues");
@@ -3134,10 +3260,11 @@ document.getElementById("dimsearchForm").addEventListener("submit", function (ev
             results.forEach((row, index) => {
                 const tr = document.createElement("tr");
                 tr.dataset.journalId = row.JournalID || '';
+                const serial = (distributionVoucherPage - 1) * (Number(document.getElementById("dedmRowsPerPage").value) || 200) + index + 1;
 
                 if (checkbox.checked) {
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${serial}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${row.TotalCrAmount}</td>
@@ -3156,7 +3283,7 @@ document.getElementById("dimsearchForm").addEventListener("submit", function (ev
                 `;
                 } else {
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${serial}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${row.TotalCrAmount}</td>
@@ -3188,9 +3315,32 @@ document.getElementById("dimsearchForm").addEventListener("submit", function (ev
             }
 
             tbody.appendChild(totalRow);
+            updateDistributionVoucherPagination();
         })
         .catch(err => console.error("Error fetching results:", err))
-        .finally(() => window.dispatchEvent(new CustomEvent('distribution-voucher-search-finished')));
+        .finally(() => {
+            setDistributionVoucherLoading(false);
+            window.dispatchEvent(new CustomEvent('distribution-voucher-search-finished'));
+        });
+}
+
+document.getElementById("dimsearchForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    distributionVoucherSearch = Object.fromEntries(new FormData(event.target));
+    fetchDistributionVoucherPage(1);
+});
+document.getElementById("dedmRowsPerPage").addEventListener("change", () => {
+    if (distributionVoucherSearch) fetchDistributionVoucherPage(1);
+});
+document.getElementById("dedmPreviousPage").addEventListener("click", () => {
+    if (distributionVoucherSearch && distributionVoucherPage > 1) fetchDistributionVoucherPage(distributionVoucherPage - 1);
+});
+document.getElementById("dedmNextPage").addEventListener("click", () => {
+    const pages = Math.ceil(distributionVoucherTotalRows / Number(document.getElementById("dedmRowsPerPage").value));
+    if (distributionVoucherSearch && distributionVoucherPage < pages) fetchDistributionVoucherPage(distributionVoucherPage + 1);
+});
+document.getElementById("dedmPageSelect").addEventListener("change", event => {
+    if (distributionVoucherSearch) fetchDistributionVoucherPage(Number(event.target.value));
 });
 
 

@@ -334,6 +334,15 @@
         }
 
         function submitSelection() {
+            localStorage.setItem('selectedOrgName', selectedOrgData.orgName || 'N/A');
+            localStorage.setItem('selectedAddress1', selectedOrgData.orgAddress || 'N/A');
+            localStorage.setItem('selectedPhone1', selectedOrgData.orgPhone || 'N/A');
+            localStorage.setItem('selectedDBName', selectedOrgData.orgDb || 'N/A');
+            localStorage.setItem('selectedOrgID', selectedOrgData.orgid || '');
+            localStorage.setItem('selectedOrgRemarks', selectedOrgData.remarks || 'N/A');
+            localStorage.setItem('selectedStartDateLocal', selectedOrgData.startDate || '');
+            localStorage.setItem('selectedEndDateLocal', selectedOrgData.endDate || '');
+
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = '/select-database';
