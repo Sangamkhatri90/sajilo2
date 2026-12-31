@@ -3549,23 +3549,70 @@ document.getElementById("deipmPageSelect").addEventListener("change", event => {
 
 //mbank voucher
 
-document.getElementById("mvmsearchForm").addEventListener("submit", function (event) {
-    event.preventDefault();
+let mbankVoucherPage = 1;
+let mbankVoucherTotalRows = 0;
+let mbankVoucherSearch = null;
+let mbankVoucherLoadingTimer;
 
-    const formData = new FormData(event.target);
-    const data = Object.fromEntries(formData);
+function setMbankVoucherLoading(active) {
+    const overlay = document.getElementById("dembvLoadingOverlay");
+    const bar = overlay.querySelector(".tm-loading-bar");
+    const percent = overlay.querySelector(".tm-loading-percent");
+    clearInterval(mbankVoucherLoadingTimer);
+    if (active) {
+        let progress = 8;
+        percent.textContent = "8%";
+        bar.style.width = "8%";
+        overlay.style.display = "flex";
+        mbankVoucherLoadingTimer = setInterval(() => {
+            progress = Math.min(88, progress + 4);
+            percent.textContent = `${progress}%`;
+            bar.style.width = `${progress}%`;
+        }, 160);
+    } else {
+        percent.textContent = "100%";
+        bar.style.width = "100%";
+        setTimeout(() => { overlay.style.display = "none"; }, 120);
+    }
+}
 
+function updateMbankVoucherPagination() {
+    const pageSize = Number(document.getElementById("dembvRowsPerPage").value) || 200;
+    const pages = Math.ceil(mbankVoucherTotalRows / pageSize);
+    const pageSelect = document.getElementById("dembvPageSelect");
+    pageSelect.innerHTML = "";
+    for (let page = 1; page <= pages; page++) {
+        const option = document.createElement("option");
+        option.value = page;
+        option.textContent = page;
+        pageSelect.appendChild(option);
+    }
+    pageSelect.value = mbankVoucherPage;
+    pageSelect.disabled = pages <= 1;
+    document.getElementById("dembvPreviousPage").disabled = mbankVoucherPage <= 1;
+    document.getElementById("dembvNextPage").disabled = pages === 0 || mbankVoucherPage >= pages;
+    document.getElementById("dembvPageCount").textContent = `/ ${pages}`;
+    document.getElementById("dembvPageStatus").textContent = mbankVoucherTotalRows
+        ? `${mbankVoucherTotalRows} rows` : "No results";
+}
+
+function fetchMbankVoucherPage(page) {
+    mbankVoucherPage = page;
+    setMbankVoucherLoading(true);
     fetch("/search-mbank-voucher", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+            ...mbankVoucherSearch,
+            page,
+            pageSize: Number(document.getElementById("dembvRowsPerPage").value) || 200,
+        }),
     })
         .then(response => response.json())
-        .then(results => {
-            if (!Array.isArray(results)) {
-                console.error("Expected an array but got:", results);
-                return;
-            }
+        .then(payload => {
+            if (!payload || !Array.isArray(payload.results)) throw new Error("Unexpected Mbank Voucher response");
+            mbankVoucherTotalRows = payload.totalRows || 0;
+            const results = payload.results;
 
             const checkbox = document.getElementById("MbVMShowLog");
             const table = document.getElementById("MbVMTablevalues");
@@ -3615,9 +3662,10 @@ document.getElementById("mvmsearchForm").addEventListener("submit", function (ev
                 const tr = document.createElement("tr");
                 const amount = Number(row.TotalDrAmount) || Number(row.TotalCrAmount) || 0;
                 tr.dataset.journalId = row.JournalID || '';
+                const serial = (mbankVoucherPage - 1) * (Number(document.getElementById("dembvRowsPerPage").value) || 200) + index + 1;
                 if (checkbox.checked) {
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${serial}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${amount}</td>
@@ -3636,7 +3684,7 @@ document.getElementById("mvmsearchForm").addEventListener("submit", function (ev
                 `;
                 } else {
                     tr.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${serial}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
                     <td>${amount}</td>
@@ -3666,9 +3714,32 @@ document.getElementById("mvmsearchForm").addEventListener("submit", function (ev
             `;
             }
             tbody.appendChild(totalRow);
+            updateMbankVoucherPagination();
         })
         .catch(err => console.error("Error fetching results:", err))
-        .finally(() => window.dispatchEvent(new CustomEvent('mbank-voucher-search-finished')));
+        .finally(() => {
+            setMbankVoucherLoading(false);
+            window.dispatchEvent(new CustomEvent('mbank-voucher-search-finished'));
+        });
+}
+
+document.getElementById("mvmsearchForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    mbankVoucherSearch = Object.fromEntries(new FormData(event.target));
+    fetchMbankVoucherPage(1);
+});
+document.getElementById("dembvRowsPerPage").addEventListener("change", () => {
+    if (mbankVoucherSearch) fetchMbankVoucherPage(1);
+});
+document.getElementById("dembvPreviousPage").addEventListener("click", () => {
+    if (mbankVoucherSearch && mbankVoucherPage > 1) fetchMbankVoucherPage(mbankVoucherPage - 1);
+});
+document.getElementById("dembvNextPage").addEventListener("click", () => {
+    const pages = Math.ceil(mbankVoucherTotalRows / Number(document.getElementById("dembvRowsPerPage").value));
+    if (mbankVoucherSearch && mbankVoucherPage < pages) fetchMbankVoucherPage(mbankVoucherPage + 1);
+});
+document.getElementById("dembvPageSelect").addEventListener("change", event => {
+    if (mbankVoucherSearch) fetchMbankVoucherPage(Number(event.target.value));
 });
 
 window.addEventListener("DOMContentLoaded", async () => {
