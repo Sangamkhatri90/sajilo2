@@ -170,7 +170,7 @@
     <link rel="stylesheet" href="/css/distribution.css">
     <!-- <link rel="stylesheet" href="/css/interestPostingMaster.css"> -->
     <link rel="stylesheet" href="/css/interestPosting.css">
-    <link rel="stylesheet" href="/css/mbankVoucherMaster.css">
+    <!-- <link rel="stylesheet" href="/css/mbankVoucherMaster.css"> -->
     <link rel="stylesheet" href="/css/mbankVoucher.css">
     <link rel="stylesheet" href="/css/shareTransactionVoucher.css">
     <link rel="stylesheet" href="/css/shareTransaction.css">
@@ -7112,6 +7112,279 @@
         </div>
     </div>
 
+    <!--Window Data Entry Mbank Voucher Master-->
+    <div class="movableDiv master-window" id="movableDiv114">
+        <button id="closeButton114" class="mw-close">&times;</button>
+        <div class="mw-container">
+            
+                <fieldset class="mw-fieldset">
+                    <legend class="mw-legend">Mbank Voucher Master</legend>
+                    <div class="mw-button-row">
+                        <a href="#">
+                            <button type="button" class="new-button" id="toggleButton115">
+                                <i class="fas fa-plus" alt=""></i>New
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="edit-button" id="">
+                                <i class="fas fa-edit" alt=""></i>Edit
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="delete-button" id="">
+                                <i class="fas fa-trash-alt"></i>Delete
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="copy-button" id="mbank-copy-button">
+                                <i class="fas fa-copy"></i>Copy
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="print-button" id="print-button">
+                                <i class="fas fa-print" alt=""></i>Print
+                            </button>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="export-button" id="export-button">
+                                <i class="fas fa-file-export" alt=""></i>Export
+                            </button>
+                            <a href="#">
+                                <button type="button" class="cancel-button" id="cancelButton114">
+                                    <i class="fas fa-sign-out-alt" alt=""></i>Exit
+                                </button>
+                            </a>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="trash-button">
+                                <i class="fas fa-trash-alt"></i>Trash
+                            </button>
+                        </a>
+                        </a>
+                        <a href="#">
+                            <button type="button" class="reverse-button"><i class="fas fa-undo-alt"></i>Reverse
+                            </button>
+                        </a>
+                        <a href="#" class="toggle-link">
+                            <button type="button" class="search-button" id="mvm-search-button">
+                                <i class="fas fa-binoculars"></i> Search
+                            </button>
+                        </a>
+                    </div>
+
+                    <!-- Table (left)  +  Search (right) in ONE flex row -->
+                    <div class="mw-table-section">
+                        <!-- Left Panel -->
+                         <form action="" id="myForm114" class="mw-table-form">
+                        <fieldset>
+                            <div class="mw-table-container">
+                                 <div id="dembvLoadingOverlay"
+                                        style="display:none;position:absolute;inset:0;z-index:9999;background:rgba(255,255,255,.82);align-items:center;justify-content:center;color:#075caf;">
+                                        <div
+                                            style="width:280px;padding:20px 22px;border-radius:10px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);text-align:center;font-weight:600">
+                                            <div style="margin-bottom:12px"><i class="fas fa-spinner fa-spin"></i>
+                                                Loading vouchers</div>
+                                            <div
+                                                style="height:12px;border-radius:8px;background:#d7e6f5;overflow:hidden">
+                                                <div class="tm-loading-bar"
+                                                    style="height:100%;width:8%;background:#218838"></div>
+                                            </div>
+                                            <div class="tm-loading-percent" style="margin-top:9px">8%</div>
+                                        </div>
+                                    </div>
+                                <table class="highlight-table" id="MbVMTablevalues">
+                                    <thead>
+                                        <tr>
+                                            <th>S.NO</th>
+                                            <th>V.NO</th>
+                                            <th>Date</th>
+                                            <th>Amount</th>
+                                            <th>Number of A/c</th>
+                                            <th>Created By</th>
+                                            <th>Created Date Time</th>
+                                            <th>Modified By</th>
+                                            <th>Modified Date</th>
+                                            <th>Posted By</th>
+                                            <th>Posted Date</th>
+                                            <th>Verified By</th>
+                                            <th>Verified Date</th>
+                                            <th>Approved By</th>
+                                            <th>Approved Date</th>
+                                            <th>Doc Class</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="14">&nbsp;</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p id="dembverror" style="color: red;"></p>
+                            </div>
+                             <div id="dembvPagination" class="mw-pagination" aria-live="polite">
+                                    <button type="button" id="dembvPreviousPage" class="mw-page-arrow" disabled
+                                        aria-label="Previous page">&lsaquo;</button>
+                                    <span>Page</span>
+                                    <select id="dembvPageSelect" class="mw-page-select" disabled
+                                        aria-label="Page"></select>
+                                    <span id="dembvPageCount">/ 0</span>
+                                    <button type="button" id="dembvNextPage" class="mw-page-arrow" disabled
+                                        aria-label="Next page">&rsaquo;</button>
+                                    <span id="dembvPageStatus">No results</span>
+                                    <label for="dembvRowsPerPage">Rows:</label>
+                                    <select id="dembvRowsPerPage" class="mw-rows-select" aria-label="Rows per page">
+                                        <option value="100">100</option>
+                                        <option value="200" selected>200</option>
+                                        <option value="500">500</option>
+                                    </select>
+                                </div>
+                        </fieldset>
+                        </form>
+                    
+            <!-- Right Panel - Search Form -->
+            <div id="mvm-search"class="mw-search">
+                <fieldset class="mw-fieldset">
+                    <legend class="mw-legend">Search</legend>
+                    <form id="mvmsearchForm">
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="">Date From</label>
+                                <input type="checkbox" name="MbVMUseDateRange" id="MVMCheckbox">
+                                <input type="date" class="mw-date start-date-local" name="MbVMDateFrom" id="MVMDateFrom"
+                                    style="pointer-events: none; color: gray;">
+                            </div>
+                            <div>
+                                <label for="">Date To</label>
+                                <input type="date" class="mw-date end-date-local" name="MbVMDateTo" id="MVMDateTo"
+                                    style="pointer-events: none; color: gray;">
+                            </div>
+                        </div>
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="">Voucher No</label>
+                                <input type="text" class="mw-text" id="searchInput" name="MbVMVoucherNo">
+                            </div>
+                            <div>
+                                <label for="">Entered By</label>
+                                <input type="text" class="mw-text" name="MbVMEnterBy" id="">
+                            </div>
+                        </div>
+                        <div class="mw-form-row">
+                            
+                            <div>
+                                <label for="">Remarks</label>
+                                <input type="text" class="mw-text" name="MbVRemarks" id="">
+                            </div>
+                            <div>
+                                <input type="checkbox" name="MbVMShowLog" id="MbVMShowLog" class="mw-checkbox" checked>
+                                <label for="">Show Entry Log</label>
+                            </div>
+                        </div>
+                        <div class="mw-form-row">
+                            <div>
+                                <label for="">Amount</label>
+                                <div class="mw-amount-fields">
+                                <select name="IPVMAmountOP" id="">
+                                                    <option value="=">=</option>
+                                                    <option value="<>">&ne;</option>
+                                                    <option value="<">&lt;</option>
+                                                    <option value=">">&gt;</option>
+                                                    <option value="<=">&le;</option>
+                                                    <option value=">=">&ge;</option>
+                                </select>
+                                
+                                <input type="text" class="mw-text" name="MbVMAmount" id="">
+                                </div>
+                            </div>
+                            
+                        </div>
+                        <fieldset class="mw-fieldset">
+                            <legend class="mw-legend">Detail Part Contains</legend>
+                            <div class="mw-form-row">
+                                <div class="mw-suggestion-field">
+                                    <label for="">Ledger</label>
+                                    <input type="text" class="mw-text" name="MbVMLedger"id="LedgerForDEMBVSearchDIV" class="mw-text"
+                                     placeholder="Type or click to get list">
+                                    <div id="LedgerListForDEMBVsearchDIV" class="mw-suggestions"
+                                                    style="display: none;"></div>
+                                </div>
+                                <div>
+                                    <label for="">Sub Ledger</label>
+                                        <input type="text" class="mw-text" name="MbVMSubLedger">
+                                </div>
+                                <div>
+                                    <label for="">A/c Type</label>
+                                    <select name="" class="mvm-select" id="">
+                                        <option value="">All</option>
+                                        <option value="Saving">Saving</option>
+                                        <option value="Loan">Loan</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </fieldset>
+                        <div class="mw-form-row">
+                            <div class="mw-suggestion-field">
+                            <label for="">Doc Class</label>
+                            <input type="text" class="benchods" name="MbVMDocClass" id="DEMBVsearchDocclass"
+                                placeholder="Type or Click to get lists">
+                                <div id="DocClassDEMBVsearch" class="mw-suggestions" style="display: none;">
+                                </div>
+                            </div>
+
+                            <div class="mw-suggestion-field">
+                            <label for="">Collector</label>
+                            <input type="text" class="mw-text" name="MbVMDocCollector" id="DEMBVsearchCollector"
+                                placeholder="Type or Click to get lists">
+                        
+                            <div id="collectorClassDEMBVsearch" class="mw-suggestions" style="display: none;"></div>
+                            </div>
+
+                        </div>
+                        
+                       
+                        <div class="mw-button-row mw-search-actions">
+                            <div>
+                                <button class="mw-button" type="submit">Go</button>
+                            </div>
+                            <div>
+                                <button type="reset" class="mw-button" id="reset-button">Reset</button>
+                            </div>
+                        </div>
+                    </form>
+                </fieldset>
+            </div>
+        </div>
+        </fieldset>
+        </div>
+    </div>
+
     <!--Receipt Voucher-->
     <div class="dcm-movableDiv" id="movableDiv100">
         <button id="closeButton100">&times;</button>
@@ -8807,235 +9080,7 @@
         });
     </script>
 
-    <!--Mbank Voucher Master-->
-    <div class="movableDiv" id="movableDiv114">
-        <button id="closeButton114">&times;</button>
-        <div class="mvm-container">
-            <form action="" id="myForm114">
-                <fieldset class="mvm-fieldset">
-                    <legend class="mvm-legend">Mbank Voucher Master</legend>
-                    <div class="mvm-button-row">
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="new-button" id="toggleButton115">
-                                <i class="fas fa-plus" alt=""></i>New
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="edit-button" id="">
-                                <i class="fas fa-edit" alt=""></i>Edit
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="delete-button" id="">
-                                <i class="fas fa-trash-alt"></i>Delete
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;">
-                            <button type="button" class="copy-button" id="mbank-copy-button">
-                                <i class="fas fa-copy"></i>Copy
-                            </button>
-                        </a>
-                        <a href="" style="text-decoration: none;">
-                            <button type="button" class="print-button" id="print-button">
-                                <i class="fas fa-print" alt=""></i>Print
-                            </button>
-                        </a>
-                        <a href="" style="text-decoration: none;">
-                            <button type="button" class="export-button" id="export-button">
-                                <i class="fas fa-file-export" alt=""></i>Export
-                            </button>
-                            <a href="" style="text-decoration: none;">
-                                <button type="button" class="exit-button" id="cancelButton114">
-                                    <i class="fas fa-sign-out-alt" alt=""></i>Exit
-                                </button>
-                            </a>
-                        </a>
-                        <a href="" style="text-decoration: none;">
-                            <button type="button" class="bs-btn">
-                                <i class="fas fa-trash-alt"></i>Trash
-                            </button>
-                        </a>
-                        </a>
-                        <a href="" style="text-decoration: none;">
-                            <button type="button" class="bs-btn"><i class="fas fa-undo-alt"></i>Reverse
-                            </button>
-                        </a>
-                        <a href="#" style="text-decoration: none;" class="toggle-link">
-                            <button type="button" class="search-button" id="mvm-search-button">
-                                <i class="fas fa-binoculars"></i> Search
-                            </button>
-                        </a>
-                    </div>
-
-                    <div style="display: flex;">
-                        <!-- Left Panel -->
-                        <fieldset>
-                            <div class="mvm-table-container">
-                                <table class="highlight-table" id="MbVMTablevalues">
-                                    <thead>
-                                        <tr>
-                                            <th>S.NO</th>
-                                            <th>V.NO</th>
-                                            <th>Date</th>
-                                            <th>Amount</th>
-                                            <th>Number of A/c</th>
-                                            <th>Created By</th>
-                                            <th>Created Date Time</th>
-                                            <th>Modified By</th>
-                                            <th>Modified Date</th>
-                                            <th>Posted By</th>
-                                            <th>Posted Date</th>
-                                            <th>Verified By</th>
-                                            <th>Verified Date</th>
-                                            <th>Approved By</th>
-                                            <th>Approved Date</th>
-                                            <th>Doc Class</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="14">&nbsp;</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                <p id="error" style="color: red;"></p>
-                            </div>
-                        </fieldset>
-                    </div>
-                </fieldset>
-            </form>
-            <!-- Right Panel - Search Form -->
-            <div id="mvm-search" style="margin-top: 25px; margin-right: 10px;">
-                <fieldset class="mvm-fieldset">
-                    <legend class="mvm-legend">Search</legend>
-                    <form id="mvmsearchForm">
-                        <div class="mvm-form-style-horizontal3">
-                            <div>
-                                <label for="">Date From</label>
-                                <input type="checkbox" name="MbVMUseDateRange" id="MVMCheckbox">
-                                <input type="date" class="start-date-local" name="MbVMDateFrom" id="MVMDateFrom"
-                                    style="pointer-events: none; color: gray;">
-                            </div>
-                            <div>
-                                <label for="">Date To</label>
-                                <input type="date" class="end-date-local" name="MbVMDateTo" id="MVMDateTo"
-                                    style="pointer-events: none; color: gray;">
-                            </div>
-                        </div>
-                        <div class="mvm-form-style-horizontal3">
-                            <div>
-                                <label for="">Voucher No</label>
-                                <input type="text" class="mvm-text" id="searchInput" name="MbVMVoucherNo">
-                            </div>
-                        </div>
-                        <div class="mvm-form-style-horizontal3">
-                            <div>
-                                <label for="">Entered By</label>
-                                <input type="text" class="mvm-text" name="MbVMEnterBy" id="">
-                            </div>
-                            <div>
-                                <label for="">Remarks</label>
-                                <input type="text" class="mvm-text" name="MbVRemarks" id="">
-                            </div>
-                        </div>
-                        <div class="mvm-form-style-horizontal3">
-                            <div>
-                                <label for="">Amount</label>
-                                <select name="IPVMAmountOP" id="">
-                                    <option value="=">=</option>
-                                    <option value="<>">
-                                        <>
-                                    </option>
-                                    <option value=">">></option>
-                                    <option value="<">
-                                        << /option>
-                                    <option value=">=">>=</option>
-                                    <option value="<=">
-                                        <=< /option>
-                                </select>
-                                <label for="">Amount</label>
-                                <input type="text" class="mvm-text" name="MbVMAmount" id="">
-                            </div>
-                            <div>
-                                <input type="checkbox" name="MbVMShowLog" id="MbVMShowLog" checked>
-                                <label for="">Show Entry Log</label>
-                            </div>
-                        </div>
-                        <fieldset class="mvm-fieldset">
-                            <legend class="mvm-legend">Detail Part Contains</legend>
-                            <div class="mvm-form-style-horizontal3">
-                                <div>
-                                    <label for="">Ledger</label>
-                                    <input type="text" class="mvm-text" name="MbVMLedger">
-                                </div>
-                                <div>
-                                    <labelfor="">Sub Ledger</label>
-                                        <input type="text" class="mvm-text" name="MbVMSubLedger">
-                                </div>
-                                <div>
-                                    <label for="">A/c Type</label>
-                                    <select name="" class="mvm-select" id="">
-                                        <option value="">All</option>
-                                        <option value="Saving">Saving</option>
-                                        <option value="Loan">Loan</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </fieldset>
-                        <div>
-                            <label for="">Doc Class</label>
-                            <input type="text" class="benchods" name="MbVMDocClass" id="DEMBVsearchDocclass"
-                                placeholder="Type or Click to get lists">
-                        </div>
-                        <div id="DocClassDEMBVsearch" class="suggestions-list2" style="display: none;">
-                        </div>
-                        <div>
-                            <label for="">Collector</label>
-                            <input type="text" class="mvm-text" name="MbVMDocCollector" id="DEMBVsearchCollector"
-                                placeholder="Type or Click to get lists">
-                        </div>
-                        <div id="collectorClassDEMBVsearch" class="suggestions-list2" style="display: none;">
-                        </div>
-                        <div class="mvm-button-row">
-                            <div>
-                                <button class="mvm-button" type="submit">Go</button>
-                            </div>
-                            <div>
-                                <button type="reset" class="mvm-button" id="reset-button">Reset</button>
-                            </div>
-                        </div>
-                    </form>
-                </fieldset>
-            </div>
-        </div>
-    </div>
+    
 
     <!--Mbank Voucher-->
     <div class="movableDiv" id="movableDiv115">

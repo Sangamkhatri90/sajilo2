@@ -144,6 +144,7 @@
             { inputId: 'LedgerForDEDMSearchDIV', listId: 'LedgerListForDEDMsearchDIV' },
             { inputId: 'VPNUPledgergrp', listId: 'voucherpostingsuggestionDIV' },
             { inputId: 'SSACProfitLoss', listId: 'SSACProfitLossDiv' },
+            { inputId: 'LedgerForDEMBVSearchDIV', listId: 'LedgerListForDEMBVsearchDIV' },
         ];
 
         // Attach events for all fields (single fetch for all)
