@@ -6990,9 +6990,10 @@ app.get("/get-menu-names", (req, res) => {
 
 app.get("/get-menu-names-1", (req, res) => {
   const query = `
-    SELECT MenuName
+    SELECT UDV.UDVNo, UDV.MenuName, UDV.MenuOrder
     FROM tbUserDefinedVoucher UDV
-    INNER JOIN tbAutoNumberSetting ANS ON UDV.UDVNo = ANS.VoucherID;
+    INNER JOIN tbAutoNumberSetting ANS ON UDV.UDVNo = ANS.VoucherID
+    ORDER BY UDV.MenuOrder, UDV.UDVNo;
   `;
   const conn = req.session.conn; // Connection string for the primary database
 
@@ -25033,273 +25034,200 @@ app.get('/api/get-last-ad-date/:bsYear', (req, res) => {
 });
 
 //Journal voucher Backend
-app.post("/search-journal-voucher", async (req, res) => {
-  const {
-    JVDateFrom,
-    JVDateTo,
-    JVUseDateRange,
-    JVVoucherNO,
-    JVEnteredBy,
-    JVRemarks,
-    JVShowEntryLog,
-    JVLedger,
-    JVSubLedger,
-    JVSubAcType,
-    JVDocClass,
-    JVCollector,
-    JVAmountOperator,
-    JVAmount,
-    JVTrash,
-    page: requestedPage,
-    pageSize: requestedPageSize
-  } = req.body;
 
-  const page = Math.max(1, parseInt(requestedPage, 10) || 1);
-  const pageSize = Math.min(500, Math.max(1, parseInt(requestedPageSize, 10) || 200));
-  const offset = (page - 1) * pageSize;
+// Accepts YYYY-MM-DD, YYYY/MM/DD or DD/MM/YYYY
+function parseDate(value) {
+  const parts = String(value || '').trim().split(/[-/.]/);
+  if (parts.length !== 3) return null;
+  if (parts[2].length === 4) parts.reverse();
+  if (parts[0].length !== 4) return null;
+  const [y, m, d] = [parts[0], parts[1].padStart(2, '0'), parts[2].padStart(2, '0')];
+  return { ymd: `${y}/${m}/${d}`, dmy: `${d}/${m}/${y}`, iso: `${y}-${m}-${d}` };
+}
 
-  const useJVDateRange = ['on', '1', 'true'].includes(String(JVUseDateRange || '').toLowerCase());
+const AD_RANGE = `m.JV_Date >= CONVERT(date, ?, 23)
+  AND m.JV_Date < DATEADD(day, 1, CONVERT(date, ?, 23))`;
 
-  // LD values are stored in JV_Miti as YYYY/MM/DD.  AD values are sent by the
-  // date input as YYYY-MM-DD and must be compared with the datetime JV_Date.
-  const JVDateFromm = JVDateFrom ? JVDateFrom.replace(/-/g, '/') : null;
-  const JVDateToo = JVDateTo ? JVDateTo.replace(/-/g, '/') : null;
-  const normalizeAdDate = (value) => value ? String(value).trim().replace(/\//g, '-') : null;
+async function buildDateFilter(conn, dateType, from, to) {
+  if (dateType === 'AD') return { clause: AD_RANGE, params: [from.iso, to.iso] };
 
-  const conn = req.session.conn;
-  try {
-    await ensurePaymentVoucherTrashColumn(conn);
-  } catch (error) {
-    console.error('Unable to prepare Journal Voucher Trash:', error);
-    return res.status(500).json({ error: 'Unable to prepare voucher search.' });
+  const [ad] = await runQuery(conn, `
+    SELECT
+      (SELECT TOP 1 CONVERT(varchar(10), M_Date, 23)
+         FROM SAJILODB.dbo.tbLocalDate WHERE M_Miti = ?) AS AdFrom,
+      (SELECT TOP 1 CONVERT(varchar(10), M_Date, 23)
+         FROM SAJILODB.dbo.tbLocalDate WHERE M_Miti = ?) AS AdTo
+  `, [from.dmy, to.dmy]);
+
+  if (!ad.AdFrom || !ad.AdTo) return null;
+
+  return {
+    clause: `(
+      (NULLIF(m.JV_Miti, '') IS NOT NULL AND m.JV_Miti BETWEEN ? AND ?)
+      OR (NULLIF(m.JV_Miti, '') IS NULL AND ${AD_RANGE})
+    )`,
+    params: [from.ymd, to.ymd, ad.AdFrom, ad.AdTo]
+  };
+}
+
+function buildDateColumns(dateType, format, sep) {
+  const cols = ['CreatedDate', 'ApprovedDate', 'ModifiedDate', 'PostDate'];
+  const time = c => `CONVERT(varchar(8), m.${c}, 108)`;
+
+  if (dateType === 'AD') {
+    return {
+      joins: '',
+      select: [
+        `FORMAT(m.JV_Date, '${format}') AS JV_Miti`,
+        ...cols.map(c =>
+          `FORMAT(m.${c}, '${format}${c === 'CreatedDate' ? ' HH:mm:ss' : ''}') AS ${c}`)
+      ]
+    };
   }
 
-  // Fetch DateType and DateFormat
-  const systemSettingsQuery = "SELECT TOP 1 DateType, DateFormat FROM tbSystemSettings";
-  sql.query(conn, systemSettingsQuery, (err, result) => {
-    if (err) {
-      console.error("Error fetching settings:", err);
-      return res.status(500).json({ error: "Database error" });
+  const joins = [...cols, 'JV_Date'].map(c =>
+    `LEFT JOIN SAJILODB.dbo.tbLocalDate l${c} ON l${c}.M_Date = CONVERT(date, m.${c})`
+  ).join('\n');
+
+  // DD/MM/YYYY -> YYYY/MM/DD, for rows where JV_Miti is empty
+  const fallback = `RIGHT(lJV_Date.M_Miti, 4) + '/' + SUBSTRING(lJV_Date.M_Miti, 4, 2)
+    + '/' + LEFT(lJV_Date.M_Miti, 2)`;
+
+  return {
+    joins,
+    select: [
+      `REPLACE(COALESCE(NULLIF(m.JV_Miti, ''), ${fallback}), '/', '${sep}') AS JV_Miti`,
+      'm.JV_Date',
+      ...cols.map(c => {
+        const miti = `REPLACE(l${c}.M_Miti, '/', '${sep}')`;
+        return c === 'CreatedDate'
+          ? `${miti} + ' ' + ${time(c)} AS ${c}`
+          : `${miti} AS ${c}`;
+      })
+    ]
+  };
+}
+
+app.post('/search-journal-voucher', async (req, res) => {
+  const body = req.body;
+  const conn = req.session.conn;
+  const page = Math.max(1, parseInt(body.page, 10) || 1);
+  const pageSize = Math.min(500, Math.max(1, parseInt(body.pageSize, 10) || 200));
+
+  try {
+    await ensurePaymentVoucherTrashColumn(conn);
+
+    const settings = await runQuery(conn,
+      'SELECT TOP 1 DateType, DateFormat FROM tbSystemSettings');
+    const dateType = settings[0]?.DateType?.trim().toUpperCase();
+    if (!['AD', 'LD'].includes(dateType)) {
+      return res.status(400).json({ error: 'DateType not configured' });
     }
 
-    const dateType = result[0]?.DateType?.trim().toUpperCase();
-    let dateFormat = result[0]?.DateFormat?.trim() || 'yyyy/MM/dd';
+    const format = (settings[0].DateFormat?.trim() || 'yyyy/MM/dd')
+      .replace(/Y/g, 'y').replace(/D/g, 'd');
+    const sep = ['-', '.'].find(s => format.includes(s)) || '/';
 
-    if (!dateType) {
-      return res.status(400).json({ error: "DateType not configured" });
+    const where = ['m.UDVNo = 1', 'ISNULL(m.IsTrashed, 0) = ?'];
+    const params = [String(body.JVTrash) === '1' ? 1 : 0];
+    const add = (clause, ...values) => { where.push(clause); params.push(...values); };
+
+    // Date range
+    const useRange = ['on', '1', 'true']
+      .includes(String(body.JVUseDateRange || '').toLowerCase());
+
+    if (useRange && body.JVDateFrom && body.JVDateTo) {
+      const from = parseDate(body.JVDateFrom);
+      const to = parseDate(body.JVDateTo);
+      const filter = from && to && await buildDateFilter(conn, dateType, from, to);
+      if (!filter) return res.status(400).json({ error: 'Invalid date range' });
+      add(filter.clause, ...filter.params);
     }
 
-    // fix invalid uppercase
-    dateFormat = dateFormat
-      .replace(/YYYY/g, 'yyyy')
-      .replace(/YY/g, 'yy')
-      .replace(/DD/g, 'dd')
-      .replace(/D/g, 'd');
+    // Simple filters
+    const simple = {
+      JVVoucherNO: 'm.VoucherNo = ?',
+      JVRemarks: 'm.Remarks = ?',
+      JVDocClass: 'dc.DocClassName = ?',
+      JVCollector: 'cc.CollectorName = ?',
+      JVEnteredBy: 'uc.UserName = ?'
+    };
+    for (const [key, clause] of Object.entries(simple)) {
+      if (body[key]) add(clause, body[key]);
+    }
 
-    // detect separator in DateFormat
-    let separator = '/';
-    if (dateFormat.includes('-')) separator = '-';
-    else if (dateFormat.includes('.')) separator = '.';
+    // Ledger filters
+    const lineExists = column => `EXISTS (
+      SELECT 1 FROM tbJournalDetails jd
+      INNER JOIN tbLedgerMaster lm ON lm.GLID = jd.GLID
+      WHERE jd.JournalID = m.JournalID AND lm.${column} = ?)`;
+    if (body.JVLedger) add(lineExists('GLName'), body.JVLedger);
+    if (body.JVSubAcType) add(lineExists('SavingorLoan'), body.JVSubAcType);
 
-    console.log("Using DateType:", dateType);
-    console.log("Corrected DateFormat:", dateFormat);
-    console.log("Chosen Separator:", separator);
+    // Amount filter
+    const operators = ['=', '<>', '<', '>', '<=', '>='];
+    if (body.JVAmount !== undefined && body.JVAmount !== '' && operators.includes(body.JVAmountOperator)) {
+      add(`ISNULL(d.TotalDrAmount, 0) - ISNULL(d.TotalCrAmount, 0) ${body.JVAmountOperator} ?`, body.JVAmount);
+    }
 
-    let query = `
-      SELECT 
+    const dates = buildDateColumns(dateType, format, sep);
+
+    const query = `
+      SELECT
         m.JournalID,
         COUNT(*) OVER() AS TotalRows,
         m.VoucherNo,
         ISNULL(d.DetailsCount, 0) AS DetailsCount,
         ISNULL(d.TotalDrAmount, 0) AS TotalDrAmount,
         ISNULL(d.TotalCrAmount, 0) AS TotalCrAmount,
+        ISNULL(d.TotalDrAmount, 0) - ISNULL(d.TotalCrAmount, 0) AS Amount,
         m.Remarks,
         dc.DocClassName,
         cc.CollectorName,
         ledger.GLName,
         ledger.SavingorLoan,
-
-
         uc.UserName AS Creator,
         up.UserName AS Poster,
         um.UserName AS Modifier,
         ua.UserName AS Approver,
-    `;
-
-    let joinClauses = `
+        ${dates.select.join(',\n')}
       FROM tbJournalMaster m
-      LEFT JOIN (
-          SELECT 
-              JournalID,
-              COUNT(*) AS DetailsCount,
-              SUM(DrAmount) AS TotalDrAmount,
-              SUM(CrAmount) AS TotalCrAmount
-          FROM tbJournalDetails
-          GROUP BY JournalID
-      ) d ON m.JournalID = d.JournalID
-      LEFT JOIN SAJILODB.dbo.tbUserMaster um ON m.ModifiedUserID = um.UserID 
-      LEFT JOIN SAJILODB.dbo.tbUserMaster uc ON m.CreatedUserID = uc.UserID 
-      LEFT JOIN SAJILODB.dbo.tbUserMaster ua ON m.ApprovedUserID = ua.UserID 
-      LEFT JOIN SAJILODB.dbo.tbUserMaster up ON m.PostUserID = up.UserID
-      LEFT JOIN tbDocClassMaster dc ON m.DocClassID = dc.DocClassID
-      LEFT JOIN tbCollectorMaster cc ON m.CollectorID = cc.CollectorID
       OUTER APPLY (
-        SELECT TOP 1
-          lm.GLName,
-          lm.SavingorLoan
+        SELECT COUNT(*) AS DetailsCount,
+               SUM(DrAmount) AS TotalDrAmount,
+               SUM(CrAmount) AS TotalCrAmount
+        FROM tbJournalDetails WHERE JournalID = m.JournalID
+      ) d
+      OUTER APPLY (
+        SELECT TOP 1 lm.GLName, lm.SavingorLoan
         FROM tbJournalDetails jd
-        INNER JOIN tbLedgerMaster lm ON jd.GLID = lm.GLID
+        INNER JOIN tbLedgerMaster lm ON lm.GLID = jd.GLID
         WHERE jd.JournalID = m.JournalID
+        ORDER BY jd.GLID
       ) ledger
-     
-
-
+      LEFT JOIN SAJILODB.dbo.tbUserMaster um ON um.UserID = m.ModifiedUserID
+      LEFT JOIN SAJILODB.dbo.tbUserMaster uc ON uc.UserID = m.CreatedUserID
+      LEFT JOIN SAJILODB.dbo.tbUserMaster ua ON ua.UserID = m.ApprovedUserID
+      LEFT JOIN SAJILODB.dbo.tbUserMaster up ON up.UserID = m.PostUserID
+      LEFT JOIN tbDocClassMaster dc ON dc.DocClassID = m.DocClassID
+      LEFT JOIN tbCollectorMaster cc ON cc.CollectorID = m.CollectorID
+      ${dates.joins}
+      WHERE ${where.join(' AND ')}
+      ORDER BY m.JournalID DESC
+      OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
     `;
 
-    const params = [];
-    let fromToFilter = `WHERE 1=1 AND m.UDVNo = 1 AND ISNULL(m.IsTrashed, 0) = ?`;
-    params.push(String(JVTrash) === '1' ? 1 : 0);
+    const rows = await runQuery(conn, query,
+      [...params, (page - 1) * pageSize, pageSize]);
 
-    if (dateType === 'LD') {
-      joinClauses += `
-        LEFT JOIN SAJILODB.dbo.tbLocalDate lApproved ON CONVERT(date, lApproved.M_Date) = CONVERT(date, m.ApprovedDate)
-        LEFT JOIN SAJILODB.dbo.tbLocalDate lCreated ON CONVERT(date, lCreated.M_Date) = CONVERT(date, m.CreatedDate)
-        LEFT JOIN SAJILODB.dbo.tbLocalDate lModified ON CONVERT(date, lModified.M_Date) = CONVERT(date, m.ModifiedDate)
-        LEFT JOIN SAJILODB.dbo.tbLocalDate lPost ON CONVERT(date, lPost.M_Date) = CONVERT(date, m.PostDate)
-       
-
-      `;
-
-      query += `
-        REPLACE(m.JV_Miti, '/', '${separator}') AS JV_Miti,
-        (REPLACE(lCreated.M_Miti, '/', '${separator}') + ' ' + CONVERT(varchar(8), m.CreatedDate, 108)) AS CreatedDate,
-        REPLACE(lApproved.M_Miti, '/', '${separator}') AS ApprovedDate,
-        REPLACE(lModified.M_Miti, '/', '${separator}') AS ModifiedDate,
-        REPLACE(lPost.M_Miti, '/', '${separator}') AS PostDate,
-        m.JV_Date
-      `;
-
-      if (useJVDateRange && JVDateFromm && JVDateToo) {
-        fromToFilter += " AND m.JV_Miti BETWEEN ? AND ? ";
-        params.push(JVDateFromm, JVDateToo);
-      }
-
-    } else if (dateType === 'AD') {
-      query += `
-        FORMAT(m.JV_Date, '${dateFormat}') AS JV_Miti,
-        FORMAT(m.CreatedDate, '${dateFormat} HH:mm:ss') AS CreatedDate,
-        FORMAT(m.ApprovedDate, '${dateFormat}') AS ApprovedDate,
-        FORMAT(m.ModifiedDate, '${dateFormat}') AS ModifiedDate,
-        FORMAT(m.PostDate, '${dateFormat}') AS PostDate
-      `;
-
-      if (useJVDateRange && JVDateFrom && JVDateTo) {
-        // An end value such as 2025-04-17 means the whole calendar day, not
-        // only 2025-04-17 00:00:00.  The half-open range also keeps the
-        // datetime column index usable.
-        fromToFilter += `
-          AND m.JV_Date >= CONVERT(date, ?, 23)
-          AND m.JV_Date < DATEADD(day, 1, CONVERT(date, ?, 23))
-        `;
-        params.push(normalizeAdDate(JVDateFrom), normalizeAdDate(JVDateTo));
-      }
-
-    } else {
-      joinClauses += `
-        LEFT JOIN SAJILODB.dbo.tbLocalDate lJV ON CONVERT(date, lJV.M_Date) = CONVERT(date, m.JV_Date)
-        LEFT JOIN SAJILODB.dbo.tbLocalDate lApproved ON CONVERT(date, lApproved.M_Date) = CONVERT(date, m.ApprovedDate)
-        LEFT JOIN SAJILODB.dbo.tbLocalDate lCreated ON CONVERT(date, lCreated.M_Date) = CONVERT(date, m.CreatedDate)
-        LEFT JOIN SAJILODB.dbo.tbLocalDate lModified ON CONVERT(date, lModified.M_Date) = CONVERT(date, m.ModifiedDate)
-        LEFT JOIN SAJILODB.dbo.tbLocalDate lPost ON CONVERT(date, lPost.M_Date) = CONVERT(date, m.PostDate)
-      `;
-
-      query += `
-        REPLACE(lJV.M_Miti, '/', '${separator}') AS JV_Miti,
-        (REPLACE(lCreated.M_Miti, '/', '${separator}') + ' ' + CONVERT(varchar(8), m.CreatedDate, 108)) AS CreatedDate,
-        REPLACE(lApproved.M_Miti, '/', '${separator}') AS ApprovedDate,
-        REPLACE(lModified.M_Miti, '/', '${separator}') AS ModifiedDate,
-        REPLACE(lPost.M_Miti, '/', '${separator}') AS PostDate
-      `;
-
-      if (useJVDateRange && JVDateFrom && JVDateTo) {
-        fromToFilter += " AND m.JV_Date BETWEEN ? AND ? ";
-        params.push(JVDateFrom, JVDateTo);
-      }
-    }
-
-    if (JVVoucherNO) {
-      fromToFilter += " AND m.VoucherNo = ? ";
-      params.push(JVVoucherNO);
-    }
-
-    if (JVRemarks) {
-      fromToFilter += " AND m.Remarks = ? ";
-      params.push(JVRemarks);
-    }
-
-    if (JVDocClass) {
-      fromToFilter += " AND dc.DocClassName = ? ";
-      params.push(JVDocClass);
-    }
-
-    if (JVCollector) {
-      fromToFilter += " AND cc.CollectorName = ? ";
-      params.push(JVCollector);
-    }
-
-    if (JVEnteredBy) {
-      fromToFilter += " AND uc.UserName = ? ";
-      params.push(JVEnteredBy);
-    }
-    if (JVLedger) {
-      fromToFilter += `
-    AND EXISTS (
-      SELECT 1
-      FROM tbJournalDetails jd
-      INNER JOIN tbLedgerMaster lm ON jd.GLID = lm.GLID
-      WHERE jd.JournalID = m.JournalID
-      AND lm.GLName = ?
-    )
-  `;
-      params.push(JVLedger);
-    }
-
-    if (JVSubAcType) {
-      fromToFilter += `
-    AND EXISTS (
-      SELECT 1
-      FROM tbJournalDetails jd
-      INNER JOIN tbLedgerMaster lm ON jd.GLID = lm.GLID
-      WHERE jd.JournalID = m.JournalID
-      AND lm.SavingorLoan = ?
-    )
-  `;
-      params.push(JVSubAcType);
-    }
-
-
-
-    const allowedOperators = ['=', '<>', '<', '>', '<=', '>='];
-    if (JVAmount && allowedOperators.includes(JVAmountOperator)) {
-      fromToFilter += ` AND ISNULL(d.TotalDrAmount, 0) ${JVAmountOperator} ? `;
-      params.push(JVAmount);
-    }
-
-    const finalQuery = query + joinClauses + fromToFilter + " ORDER BY m.JournalID DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
-    params.push(offset, pageSize);
-
-    console.log("Final Query:", finalQuery);
-    console.log("Params:", params);
-
-    sql.query(conn, finalQuery, params, (err, rows) => {
-      if (err) {
-        console.error("Database Query Error:", err);
-        return res.status(500).json({ error: "Database error" });
-      }
-      res.json({ results: rows, totalRows: rows[0]?.TotalRows || 0, page, pageSize });
-    });
-  });
+    res.json({ results: rows, totalRows: rows[0]?.TotalRows || 0, page, pageSize });
+  } catch (error) {
+    console.error('Journal Voucher search failed:', error);
+    res.status(500).json({ error: 'Database error' });
+  }
 });
+
+
 
 // Selected Journal Voucher actions (used by the Journal Voucher Master grid).
 // The lookup also supports rows rendered by an older cached search script that

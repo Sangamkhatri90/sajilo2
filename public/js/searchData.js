@@ -2259,7 +2259,7 @@ document.getElementById("jvSearchForm").addEventListener("submit", function (eve
                     <td>${((journalVoucherPage - 1) * journalVoucherPageSize) + index + 1}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
-                    <td>${row.TotalDrAmount}</td>
+                    <td>${row.Amount}</td>
                     <td>${row.DetailsCount}</td>
                     <td>${row.Creator || ''}</td>
                     <td>${row.CreatedDate || ''}</td>
@@ -2279,14 +2279,14 @@ document.getElementById("jvSearchForm").addEventListener("submit", function (eve
                     <td>${((journalVoucherPage - 1) * journalVoucherPageSize) + index + 1}</td>
                     <td>${row.VoucherNo}</td>
                     <td>${row.JV_Miti || ''}</td>
-                    <td>${row.TotalCrAmount}</td>
+                    <td>${row.Amount}</td>
                     <td>${row.DetailsCount}</td>
                     <td>${row.DocClassName || ''}</td>
                 `;
                 }
 
                 tbody.appendChild(tr);
-                totalAmount += parseFloat(row.TotalCrAmount) || 0;
+                totalAmount += parseFloat(row.Amount) || 0;
             });
 
             if (results.length === 0) {

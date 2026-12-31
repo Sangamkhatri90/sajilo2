@@ -127,30 +127,102 @@ document.addEventListener("DOMContentLoaded", function () {
 //   });
 
   document.addEventListener("DOMContentLoaded", function () {
-    const menuList = document.getElementById('menu-names-1');
+    const menuLists = [
+      document.getElementById('menu-names-1')
+    ].filter(Boolean);
+    const dataEntryPlaceholder = document.getElementById('menu-names-data-entry');
+    const staticDataEntryLinks = new Map([
+      ['journal voucher', 'toggleButton38'],
+      ['transaction', 'toggleButton99'],
+      ['receipt voucher', 'toggleButton98'],
+      ['payment voucher', 'toggleButton106'],
+      ['collection', 'toggleButton108'],
+      ['distribution', 'toggleButton110'],
+      ['interest posting', 'toggleButton112'],
+      ['mbank voucher', 'toggleButton114'],
+    ]);
+    Array.from(dataEntryPlaceholder?.parentElement.querySelectorAll(':scope > li > a[id^="toggleButton"]') || [])
+      .forEach(link => staticDataEntryLinks.set(link.textContent.trim().toLowerCase(), link.id));
+    if (menuLists.length === 0 && !dataEntryPlaceholder) return;
     
     // Display loading state
-    menuList.innerHTML = '<li>Loading...</li>';
+    menuLists.forEach(menuList => menuList.innerHTML = '<li>Loading...</li>');
+    if (dataEntryPlaceholder) dataEntryPlaceholder.innerHTML = '<a href="#">Loading...</a>';
 
     // Fetch the menu names from the server
     fetch('/get-menu-names-1')
       .then(response => response.json())
       .then(data => {
-        menuList.innerHTML = ''; // Clear loading state
+        menuLists.forEach(menuList => menuList.innerHTML = ''); // Clear loading state
 
         if (data.length === 0) {
-          menuList.innerHTML = '<li>No menu items available</li>';
+          menuLists.forEach(menuList => menuList.innerHTML = '<li>No menu items available</li>');
+          if (dataEntryPlaceholder) {
+            const listItem = document.createElement('li');
+            listItem.textContent = 'No menu items available';
+            dataEntryPlaceholder.replaceWith(listItem);
+          }
           return;
         }
 
-        data.forEach(menu => {
-          const listItem = document.createElement('li');
-          listItem.textContent = menu.MenuName;
-          menuList.appendChild(listItem);
+        if (dataEntryPlaceholder) {
+          const items = document.createDocumentFragment();
+          const pendingMovableBindings = [];
+          data.forEach(menu => {
+            const listItem = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = '#';
+            link.textContent = menu.MenuName;
+            const matchedToggleId = staticDataEntryLinks.get(String(menu.MenuName || '').trim().toLowerCase());
+            link.id = matchedToggleId || `toggleButton${menu.UDVNo}`;
+            const targetId = link.id.replace('toggleButton', 'movableDiv');
+            const target = document.getElementById(targetId);
+            if (target) {
+              const existingStaticLink = matchedToggleId && document.getElementById(matchedToggleId);
+              if (existingStaticLink) {
+                link.addEventListener('click', event => {
+                  event.preventDefault();
+                  const currentDisplay = window.getComputedStyle(target).display;
+                  target.style.display = currentDisplay === 'none' ? 'block' : 'none';
+                  if (currentDisplay === 'none') {
+                    bringMovableToFront(target);
+                    clampMovableToViewport(target);
+                  }
+                });
+              } else {
+                pendingMovableBindings.push({ link, targetId });
+              }
+              if (matchedToggleId) {
+                existingStaticLink?.closest('li')?.remove();
+              }
+            }
+            listItem.appendChild(link);
+            items.appendChild(listItem);
+          });
+          dataEntryPlaceholder.replaceWith(items);
+          pendingMovableBindings.forEach(({ link, targetId }) => {
+            if (typeof makeMovable === 'function') {
+              const numericId = link.id.replace('toggleButton', '');
+              makeMovable(targetId, `closeButton${numericId}`, `cancelButton${numericId}`, link.id);
+            }
+          });
+        }
+
+        menuLists.forEach(menuList => {
+          data.forEach(menu => {
+            const listItem = document.createElement('li');
+            listItem.textContent = menu.MenuName;
+            menuList.appendChild(listItem);
+          });
         });
       })
       .catch(error => {
         console.error('Error fetching menu names:', error);
-        menuList.innerHTML = '<li>Error loading menu items</li>';
+        menuLists.forEach(menuList => menuList.innerHTML = '<li>Error loading menu items</li>');
+        if (dataEntryPlaceholder) {
+          const listItem = document.createElement('li');
+          listItem.textContent = 'Error loading menu items';
+          dataEntryPlaceholder.replaceWith(listItem);
+        }
       });
   });
