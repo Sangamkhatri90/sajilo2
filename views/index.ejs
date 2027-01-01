@@ -5593,7 +5593,7 @@
         </div>
 
          <!--Data Entry Journal Voucher Master New-->
-    <div class="movableDiv master-window" id="movableDiv97">
+        <div class="movableDiv master-window" id="movableDiv97">
         <button id="closeButton97" class="mw-close">&times;</button>
         <div class="mw-container">
             <form action="" id="myForm97">
@@ -5703,6 +5703,208 @@
                         <button type="button" class="mw-button" id="cancelButton97">Cancel</button>
                         <button type="button" class="mw-button" id="importJournalVoucher97">Import</button>
                         <input type="file" id="journalVoucherExcel97" accept=".xls,.xlsx" hidden>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+        </div>
+
+         <!--Data Entry Journal Voucher Master Edit-->
+        <div class="movableDiv master-window" id="movableDiv182">
+        <button id="closeButton182" class="mw-close">&times;</button>
+        <div class="mw-container">
+            <form action="" id="myForm182">
+                <fieldset class="mw-fieldset">
+                    <input type="hidden" name="" id="JVUserName" class="org-user-master">
+                    <legend class="mw-legend">Journal Voucher (Edit)</legend>
+                    <div class="mw-form-row">
+                        <div>
+                            <input type="checkbox" class="mw-checkbox" name="" id="">
+                            <label for="">Journal Voucher</label>
+                        </div>
+                        <div>
+                            <label for="">Voucher No</label>
+                            <input type="text" class="mw-text" name="voucherNumberJVM" id="voucherNumberJVM">
+                        </div>
+                        <div style="display:none">
+                            <label for="">Voucher No</label>
+                            <input type="text" class="mw-text" name="voucherNumberJVM"
+                                id="voucherNumberJVMselectedhide">
+                        </div>
+                        <div>
+                            <label for="">Voucher Date</label>
+                            <input type="date" class="mw-date" name="JVVoucherDate" id="JVVoucherDate">
+                        </div>
+                    </div>
+                    <div class="mw-form-row">
+                        
+                        
+                        <div class="mw-suggestion-field">
+                            <label for="">Doc Class</label>
+                            <input type="text" class="mw-text benchods" name="docClassJVM" id="DEJVMeditDocclass"
+                                placeholder="Type or click to get list">
+                                 <div id="DocClassDEJVMedit" class="mw-suggestions" style="display: none;">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="">Member ID</label>
+                            <input type="text" class="mw-text" name="JVMemberID" id="JVMemberID">
+                        </div>
+                        <div>
+                            <label for="">Member Name</label>
+                            <input type="text" class="mw-text" name="JVMemberName" id="JVMemberName">
+                        </div>
+                       
+                    </div>
+                    <div class="mw-form-row">
+                        
+                        <div class="mw-suggestion-field">
+                            <label for="Collector">Collector</label>
+                            <input type="text" class="mw-text" name="JVCollector" id="DEJVeditCollector"
+                                placeholder="Type or Click to get lists">
+                             <div id="collectorClassDEJVMedit" class="mw-suggestions" style="display: none;">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="">Sub Ledger Alias</label>
+                            <input type="text" class="mw-text" name="" id="">
+                        </div>
+                        <div>
+                            <label for="">Remarks</label>
+                            <input type="text" class="mw-text" name="JVRemarks" id="JVRemarks">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <fieldset class="mw-fieldset">
+                        <div class="mw-table-container">
+                            <table id="jv-new-table2" class="">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Dr/Cr</th>
+                                        <th>Account Head</th>
+                                        <th>Sub Head</th>
+                                        <th>Dr.Amount</th>
+                                        <th>Cr.Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+
+                    </fieldset>
+                </div>
+                    <div class="mw-button-row mw-search-actions">
+                        <button type="submit" class="mw-button">Save</button>
+                        <button type="button" class="mw-button" id="cancelButton182">Cancel</button>
+                        <button type="button" class="mw-button">Import</button>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+    </div>
+
+    <!-- Data entry copy Journal Voucher Master-->
+    <div class="movableDiv" id="movableDiv183">
+        <button id="closeButton183">&times;</button>
+        <div class="jv-container">
+            <form action="" id="myForm183">
+                <fieldset class="jv-fieldset">
+                    <input type="hidden" name="" id="JVUserName" class="org-user-master">
+                    <legend class="jv-legend">Journal Voucher</legend>
+                    <div class="jv-form-style-horizontal3">
+                        <div style="margin-left:10px; margin-top: 20px;">
+                            <input type="checkbox" name="" id="">
+                            <label for="">Journal Voucher</label>
+                        </div>
+                        <div style="margin-left: 20px; max-width: 40px;">
+                            <label for="">Voucher Date</label>
+                            <input type="date" class="jv-date" name="JVVoucherDate" id="JVVoucherDate">
+                        </div>
+                    </div>
+                    <div class="jv-form-style-horizontal3">
+                        <div>
+                            <label for="">Voucher No</label>
+                            <input type="text" class="jv-text" name="voucherNumberJVM" id="voucherNumberJVM">
+                        </div>
+
+                        <div>
+                            <label for="">Doc Class</label>
+                            <input type="text" class="benchods" name="docClassJVM" id="DEJVMcopyDocclass"
+                                placeholder="Type or Click to get List">
+                        </div>
+                        <div id="DocClassDEJVMcopy" class="suggestions-list2" style="display: none;">
+                        </div>
+                    </div>
+                    <div class="jv-form-style-horizontal3">
+                        <div>
+                            <label for="">Member ID</label>
+                            <input type="text" class="jv-text" name="JVMemberID" id="JVMemberID">
+                        </div>
+                        <div>
+                            <input type="text" class="jv-text" name="JVMemberName" id="JVMemberName"
+                                style="margin-top: 20px;">
+                        </div>
+                        <div>
+                            <label for="Collector">Collector</label>
+                            <input type="text" class="jv-text" name="JVCollector" id="DEJVcopyCollector"
+                                placeholder="Type or Click to get lists">
+                        </div>
+                        <div id="collectorClassDEJVMcopy" class="suggestions-list2" style="display: none;">
+                        </div>
+                        <div>
+                            <label for="">Sub Ledger Alias</label>
+                            <input type="text" class="jv-text" name="" id="">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="">Remarks</label>
+                        <textarea class="jv-text" name="JVRemarks" id="JVRemarks"></textarea>
+                    </div>
+                    <fieldset>
+                        <div class="jv-table-container">
+                            <table id="jv-new-table3" class="ledger-table">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Dr/Cr</th>
+                                        <th>Account Head</th>
+                                        <th>Sub Head</th>
+                                        <th>Dr.Amount</th>
+                                        <th>Cr.Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+
+                    </fieldset>
+                    <div class="jv-button-row">
+                        <button type="submit" class="jv-button">Save</button>
+                        <button type="button" class="jv-button" id="cancelButton183">Cancel</button>
+                        <button class="jv-button">Import</button>
                     </div>
                 </fieldset>
             </form>
@@ -25506,199 +25708,7 @@
         </div>
     </div>
 
-    <!-- Data entry Edit Journal Voucher Master-->
-    <div class="movableDiv" id="movableDiv182">
-        <button id="closeButton182">&times;</button>
-        <div class="jv-container">
-            <form action="" id="myForm182">
-                <fieldset class="jv-fieldset">
-                    <input type="hidden" name="" id="JVUserName" class="org-user-master">
-                    <legend class="jv-legend">Journal Voucher</legend>
-                    <div class="jv-form-style-horizontal3">
-                        <div style="margin-left:10px; margin-top: 20px;">
-                            <input type="checkbox" name="" id="">
-                            <label for="">Journal Voucher</label>
-                        </div>
-                        <div style="margin-left: 20px; max-width: 40px;">
-                            <label for="">Voucher Date</label>
-                            <input type="date" class="jv-date" name="JVVoucherDate" id="JVVoucherDate">
-                        </div>
-                    </div>
-                    <div class="jv-form-style-horizontal3">
-                        <div>
-                            <label for="">Voucher No</label>
-                            <input type="text" class="jv-text" name="voucherNumberJVM" id="voucherNumberJVM">
-                        </div>
-                        <div>
-                            <label for="">Voucher No</label>
-                            <input type="text" class="jv-text" name="voucherNumberJVM"
-                                id="voucherNumberJVMselectedhide">
-                        </div>
-                        <div>
-                            <label for="">Doc Class</label>
-                            <input type="text" class="benchods" name="docClassJVM" id="DEJVMeditDocclass"
-                                placeholder="Type or Click to get List">
-                        </div>
-                        <div id="DocClassDEJVMedit" class="suggestions-list2" style="display: none;">
-                        </div>
-                    </div>
-                    <div class="jv-form-style-horizontal3">
-                        <div>
-                            <label for="">Member ID</label>
-                            <input type="text" class="jv-text" name="JVMemberID" id="JVMemberID">
-                        </div>
-                        <div>
-                            <input type="text" class="jv-text" name="JVMemberName" id="JVMemberName"
-                                style="margin-top: 20px;">
-                        </div>
-                        <div>
-                            <label for="Collector">Collector</label>
-                            <input type="text" class="jv-text" name="JVCollector" id="DEJVeditCollector"
-                                placeholder="Type or Click to get lists">
-                        </div>
-                        <div id="collectorClassDEJVMedit" class="suggestions-list2" style="display: none;">
-                        </div>
-                        <div>
-                            <label for="">Sub Ledger Alias</label>
-                            <input type="text" class="jv-text" name="" id="">
-                        </div>
-                    </div>
-                    <div>
-                        <label for="">Remarks</label>
-                        <textarea class="jv-text" name="JVRemarks" id="JVRemarks"></textarea>
-                    </div>
-                    <fieldset>
-                        <div class="jv-table-container">
-                            <table id="jv-new-table2" class="ledger-table">
-                                <thead>
-                                    <tr>
-                                        <th>S.No</th>
-                                        <th>Dr/Cr</th>
-                                        <th>Account Head</th>
-                                        <th>Sub Head</th>
-                                        <th>Dr.Amount</th>
-                                        <th>Cr.Amount</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-
-                    </fieldset>
-                    <div class="jv-button-row">
-                        <button type="submit" class="jv-button">Save</button>
-                        <button type="button" class="jv-button" id="cancelButton182">Cancel</button>
-                        <button class="jv-button">Import</button>
-                    </div>
-                </fieldset>
-            </form>
-        </div>
-    </div>
-
-    <!-- Data entry copy Journal Voucher Master-->
-    <div class="movableDiv" id="movableDiv183">
-        <button id="closeButton183">&times;</button>
-        <div class="jv-container">
-            <form action="" id="myForm183">
-                <fieldset class="jv-fieldset">
-                    <input type="hidden" name="" id="JVUserName" class="org-user-master">
-                    <legend class="jv-legend">Journal Voucher</legend>
-                    <div class="jv-form-style-horizontal3">
-                        <div style="margin-left:10px; margin-top: 20px;">
-                            <input type="checkbox" name="" id="">
-                            <label for="">Journal Voucher</label>
-                        </div>
-                        <div style="margin-left: 20px; max-width: 40px;">
-                            <label for="">Voucher Date</label>
-                            <input type="date" class="jv-date" name="JVVoucherDate" id="JVVoucherDate">
-                        </div>
-                    </div>
-                    <div class="jv-form-style-horizontal3">
-                        <div>
-                            <label for="">Voucher No</label>
-                            <input type="text" class="jv-text" name="voucherNumberJVM" id="voucherNumberJVM">
-                        </div>
-
-                        <div>
-                            <label for="">Doc Class</label>
-                            <input type="text" class="benchods" name="docClassJVM" id="DEJVMcopyDocclass"
-                                placeholder="Type or Click to get List">
-                        </div>
-                        <div id="DocClassDEJVMcopy" class="suggestions-list2" style="display: none;">
-                        </div>
-                    </div>
-                    <div class="jv-form-style-horizontal3">
-                        <div>
-                            <label for="">Member ID</label>
-                            <input type="text" class="jv-text" name="JVMemberID" id="JVMemberID">
-                        </div>
-                        <div>
-                            <input type="text" class="jv-text" name="JVMemberName" id="JVMemberName"
-                                style="margin-top: 20px;">
-                        </div>
-                        <div>
-                            <label for="Collector">Collector</label>
-                            <input type="text" class="jv-text" name="JVCollector" id="DEJVcopyCollector"
-                                placeholder="Type or Click to get lists">
-                        </div>
-                        <div id="collectorClassDEJVMcopy" class="suggestions-list2" style="display: none;">
-                        </div>
-                        <div>
-                            <label for="">Sub Ledger Alias</label>
-                            <input type="text" class="jv-text" name="" id="">
-                        </div>
-                    </div>
-                    <div>
-                        <label for="">Remarks</label>
-                        <textarea class="jv-text" name="JVRemarks" id="JVRemarks"></textarea>
-                    </div>
-                    <fieldset>
-                        <div class="jv-table-container">
-                            <table id="jv-new-table3" class="ledger-table">
-                                <thead>
-                                    <tr>
-                                        <th>S.No</th>
-                                        <th>Dr/Cr</th>
-                                        <th>Account Head</th>
-                                        <th>Sub Head</th>
-                                        <th>Dr.Amount</th>
-                                        <th>Cr.Amount</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-
-                    </fieldset>
-                    <div class="jv-button-row">
-                        <button type="submit" class="jv-button">Save</button>
-                        <button type="button" class="jv-button" id="cancelButton183">Cancel</button>
-                        <button class="jv-button">Import</button>
-                    </div>
-                </fieldset>
-            </form>
-        </div>
-    </div>
+   
 
     <div class="movableDiv" id="movableDiv184">
         <button id="closeButton184">&times;</button>
