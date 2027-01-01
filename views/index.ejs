@@ -5602,8 +5602,8 @@
                     <legend class="mw-legend">Journal Voucher (New)</legend>
                     <div class="mw-form-row">
                         <div>
-                            <input type="checkbox" class="mw-checkbox"name="" id="">
-                            <label for="">Journal Voucher</label>
+                            <input type="checkbox" class="mw-checkbox"name="" id="dejvmnewshowcurrbal">
+                            <label for="">Show Current Balance </label>
                         </div>
                         <div>
                             <label for="">Voucher No</label>
@@ -5719,8 +5719,8 @@
                     <legend class="mw-legend">Journal Voucher (Edit)</legend>
                     <div class="mw-form-row">
                         <div>
-                            <input type="checkbox" class="mw-checkbox" name="" id="">
-                            <label for="">Journal Voucher</label>
+                            <input type="checkbox" class="mw-checkbox" name="" id="dejvmeditshowcurrbal">
+                            <label for="">Show Current Balance</label>
                         </div>
                         <div>
                             <label for="">Voucher No</label>
@@ -5815,67 +5815,73 @@
                 </fieldset>
             </form>
         </div>
-    </div>
+        </div>
 
-    <!-- Data entry copy Journal Voucher Master-->
-    <div class="movableDiv" id="movableDiv183">
-        <button id="closeButton183">&times;</button>
-        <div class="jv-container">
+        <!-- Data Entry Journal Voucher Master Copy-->
+        <div class="movableDiv master-window" id="movableDiv183">
+        <button id="closeButton183" class="mw-close">&times;</button>
+        <div class="mw-container">
             <form action="" id="myForm183">
-                <fieldset class="jv-fieldset">
+                <fieldset class="mw-fieldset">
                     <input type="hidden" name="" id="JVUserName" class="org-user-master">
-                    <legend class="jv-legend">Journal Voucher</legend>
-                    <div class="jv-form-style-horizontal3">
-                        <div style="margin-left:10px; margin-top: 20px;">
-                            <input type="checkbox" name="" id="">
-                            <label for="">Journal Voucher</label>
+                    <legend class="mw-legend">Journal Voucher (Copy)</legend>
+                    <div class="mw-form-row">
+                        <div>
+                            <input type="checkbox"class="mw-checkbox" name="" id="dejvmcopyshowcurrbal">
+                            <label for="">Show Current Balance</label>
                         </div>
-                        <div style="margin-left: 20px; max-width: 40px;">
+                         <div>
+                            <label for="">Voucher No</label>
+                            <input type="text" class="mw-text" name="voucherNumberJVM" id="voucherNumberJVM">
+                        </div>
+                        <div>
                             <label for="">Voucher Date</label>
-                            <input type="date" class="jv-date" name="JVVoucherDate" id="JVVoucherDate">
+                            <input type="date" class="mw-date" name="JVVoucherDate" id="JVVoucherDate">
                         </div>
                     </div>
-                    <div class="jv-form-style-horizontal3">
-                        <div>
-                            <label for="">Voucher No</label>
-                            <input type="text" class="jv-text" name="voucherNumberJVM" id="voucherNumberJVM">
-                        </div>
+                    <div class="mw-form-row">
+                       
 
-                        <div>
+                        <div class="mw-suggestion-field">
                             <label for="">Doc Class</label>
                             <input type="text" class="benchods" name="docClassJVM" id="DEJVMcopyDocclass"
-                                placeholder="Type or Click to get List">
+                                placeholder="Type or click to get list">
+                            <div id="DocClassDEJVMcopy" class="mw-suggestions" style="display: none;">
+                            </div>
                         </div>
-                        <div id="DocClassDEJVMcopy" class="suggestions-list2" style="display: none;">
-                        </div>
-                    </div>
-                    <div class="jv-form-style-horizontal3">
                         <div>
                             <label for="">Member ID</label>
-                            <input type="text" class="jv-text" name="JVMemberID" id="JVMemberID">
+                            <input type="text" class="mw-text" name="JVMemberID" id="JVMemberID">
                         </div>
                         <div>
-                            <input type="text" class="jv-text" name="JVMemberName" id="JVMemberName"
-                                style="margin-top: 20px;">
+                            <label for="">Member Name</label>
+                            <input type="text" class="mw-text" name="JVMemberName" id="JVMemberName">
                         </div>
-                        <div>
+                    </div>
+                    <div class="mw-form-row">
+                        
+                        <div class="mw-suggestion-field">
                             <label for="Collector">Collector</label>
-                            <input type="text" class="jv-text" name="JVCollector" id="DEJVcopyCollector"
-                                placeholder="Type or Click to get lists">
+                            <input type="text" class="mw-text" name="JVCollector" id="DEJVcopyCollector"
+                                placeholder="Type or click to get lists">
+                        
+                            <div id="collectorClassDEJVMcopy" class="mw-suggestions" style="display: none;">
+                            </div>
                         </div>
-                        <div id="collectorClassDEJVMcopy" class="suggestions-list2" style="display: none;">
-                        </div>
+                        
                         <div>
                             <label for="">Sub Ledger Alias</label>
-                            <input type="text" class="jv-text" name="" id="">
+                            <input type="text" class="mw-text" name="" id="">
+                        </div>
+                        <div>
+                            <label for="">Remarks</label>
+                            <input type ="text" class="mw-text" name="JVRemarks" id="JVRemarks">
                         </div>
                     </div>
+                    
                     <div>
-                        <label for="">Remarks</label>
-                        <textarea class="jv-text" name="JVRemarks" id="JVRemarks"></textarea>
-                    </div>
-                    <fieldset>
-                        <div class="jv-table-container">
+                    <fieldset class="mw-fieldset">
+                        <div class="mw-table-container">
                             <table id="jv-new-table3" class="ledger-table">
                                 <thead>
                                     <tr>
@@ -5902,10 +5908,11 @@
 
 
                     </fieldset>
-                    <div class="jv-button-row">
-                        <button type="submit" class="jv-button">Save</button>
-                        <button type="button" class="jv-button" id="cancelButton183">Cancel</button>
-                        <button class="jv-button">Import</button>
+                    </div>
+                    <div class="mw-button-row mw-search-actions">
+                        <button type="submit" class="mw-button">Save</button>
+                        <button type="button" class="mw-button" id="cancelButton183">Cancel</button>
+                        <button type="button" class="mw-button">Import</button>
                     </div>
                 </fieldset>
             </form>
@@ -44331,158 +44338,7 @@
             </script>
 
 
-            <script>
-                // Handle row selection in the results table
-                // Superseded by /js/journalVoucherActions.js. Kept here only to
-                // avoid changing unrelated legacy markup.
-                if (false) {
-                    const tableForDEJVMEdit = document.getElementById('JVTablevalues');
-                    const DEJVMEditButton = document.getElementById('toggleButton182');
-                    let selectedRowForDEJVMEdit = null;  // To store the selected row data
-
-                    // Add event listener to rows in the table
-                    tableForDEJVMEdit.addEventListener('click', function (event) {
-                        const row = event.target.closest('tr'); // Get the clicked row
-                        if (row && row !== selectedRowForDEJVMEdit) {
-                            // If another row was clicked, update selectedRow
-                            selectedRowForDEJVMEdit = row;
-                            console.log('Row selected:', selectedRowForDEJVMEdit);  // Log the selected row
-                        }
-                    });
-
-                    // When the "Edit" button is clicked, populate the form
-                    DEJVMEditButton.addEventListener('click', function (e) {
-                        e.preventDefault();
-                        e.stopImmediatePropagation();
-                        if (selectedRowForDEJVMEdit) {
-                            // Log the selected row's data
-                            console.log('Selected row data:', selectedRowForDEJVMEdit);
-
-                            // Get data from the selected row, with default values if empty or 'null' as string
-                            const EditDEJVMVoucherno = selectedRowForCollChquemasEdit.cells[1].textContent.trim() || '';
-                            const EditDEJVMSelectedVoucherno = selectedRowForCollChquemasEdit.cells[1].textContent.trim() || '';
-                            const EditDEJVMDate = selectedRowForCollChquemasEdit.cells[2].textContent.trim() || '';
-                            const EditDEJVMDocClass = selectedRowForCollChquemasEdit.cells[3].textContent.trim() || '';
-
-
-                            // Log the populated data before assigning it to the form
-                            console.log('Populating form with:', {
-                                EditDEJVMVoucherno: EditDEJVMVoucherno,
-
-
-                            });
-
-                            // Handle date formatting without timezone shift
-                            let formattedDate = '';
-                            if (EditDEJVMDate) {
-                                // If the date is already in 'YYYY-MM-DD' format, use it directly
-                                if (EditDEJVMDate.includes('-')) {
-                                    formattedDate = EditDEJVMDate;
-                                } else {
-                                    // If it's in 'MM/DD/YYYY' format, convert it manually
-                                    const dateParts = EditDEJVMDate.split('/'); // Split by the slashes
-                                    formattedDate = `${dateParts[2]}-${String(dateParts[0]).padStart(2, '0')}-${String(dateParts[1]).padStart(2, '0')}`; // Convert to 'YYYY-MM-DD'
-                                }
-                            }
-
-                            console.log('Formatted Date:', formattedDate); // Log the formatted date to ensure it's correct
-
-
-
-                            // Populate the form fields with values (including default empty strings for empty cells)
-                            document.getElementById('voucherNumberJVM').value = EditDEJVMVoucherno; // Populate Name field
-                            document.getElementById('voucherNumberJVMselectedhide').value = EditDEJVMSelectedVoucherno;  // Selected Name
-                            document.getElementById('JVVoucherDate').value = formattedDate;  // Populate the date field (correct format)
-                            document.getElementById('DEJVMeditDocclass').value = EditDEJVMDocClass;
-
-
-                            // Inside the fetch call for Remarks and transaction type
-                            fetch('/fetchCollectionChequemasDetailsForEdit', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json'
-                                },
-                                body: JSON.stringify({ EditCollChequemasSelectedTransno, formattedDate })  // Send the EditAccTypePenaltySelectedName to the backend
-                            })
-                                .then(response => response.json())
-                                .then(data => {
-                                    // Check if Remarks and Transaction type is returned
-                                    if (data.Remarks) {
-                                        document.getElementById('EditCollCheque-Remarks').value = data.Remarks; // Populate the Remarks field
-                                    } else {
-                                        document.getElementById('EditCollCheque-Remarks').value = ''; // Default to empty if no Remarks
-                                    }
-                                    // Handle the Collected field (checkbox)
-                                    const Collectedcb = document.getElementById('EditCollCheque-collectedcb');
-
-                                    if (data.Collected === true) {
-                                        Collectedcb.checked = true; // If Collected is true, check the checkbox
-
-                                    } else {
-                                        Collectedcb.checked = false; // If Collected is false, uncheck the checkbox
-
-                                    }
-
-
-                                    // Handle the Posted field (checkbox)
-                                    const AccPostedcb = document.getElementById('EditCollCheque-accpostedcb');
-
-                                    if (data.Posted === true) {
-                                        AccPostedcb.checked = true; // If Posted is true, check the checkbox
-
-                                    } else {
-                                        AccPostedcb.checked = false; // If Posted is false, uncheck the checkbox
-
-                                    }
-
-
-                                    /*
-                                    const transtype = data.TransactionType;                       
-                                    // Select the appropriate option in the dropdown based on the TransactionType
-                                    const transactionTypeSelect = document.getElementById('EdithareTrans-option');
-                                    const options = transactionTypeSelect.options;
-                                     Loop through the options to find the matching value and set it as selected
-                                   // for (let i = 0; i < options.length; i++) {
-                                        if (options[i].value === transtype) {
-                                            options[i].selected = true;
-                                            break; // Stop the loop once the correct option is selected
-                                        }
-                                    }
-                                    handleTransactionTypeChange(transtype);
-                                   */
-
-
-                                })
-                                .catch(error => {
-                                    console.error('Error fetching Collection Cheque remarks:', error);
-                                    document.getElementById('EditCollCheque-Remarks').value = 'Error fetching remarks'; // Handle error
-                                });
-                            /*
-                                // Event listener for manual user interaction with the dropdown
-                            document.getElementById('EdithareTrans-option').addEventListener('change', function () {
-                                const selectedTransactionType = this.value;
-                                handleTransactionTypeChange(selectedTransactionType);
-                            });
-            */
-
-                            // Ensure the form is displayed
-                            document.getElementById('movableDiv177').style.display = 'block';
-                        } else {
-                            console.log('No row selected. Please select a row to edit.');
-                            showCustomAlert('Please select a row to edit.');
-                            document.getElementById('movableDiv177').style.display = 'none';
-                        }
-                    });
-
-                    // Cancel button action - close the edit form
-                    document.getElementById('cancelButton177').addEventListener('click', function () {
-                        const editForm = document.getElementById('movableDiv177');
-                        editForm.style.display = 'none'; // Hide the form on cancel
-                        console.log('Edit form closed.');
-                    });
-                }
-
-            </script>
+            
 
             <!-- FETCH DATA AND DISPLAY IN TABLE -->
             <script>
