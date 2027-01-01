@@ -28969,13 +28969,14 @@ app.post("/account/Transaction/JournalMaster97", async (req, res) => {
     return res.status(400).json({ success: false, message: 'Voucher date, number, doc class, and at least one detail row are required.' });
   }
 
-  if (cleanRows.some(row => !row.accountHead || !Number.isFinite(row.drAmount) || !Number.isFinite(row.crAmount) || row.drAmount <= 0 || row.crAmount !== 0)) {
-    return res.status(400).json({ success: false, message: 'Each journal detail row must contain an account and Dr.Amount only.' });
+  if (cleanRows.some(row => !row.accountHead || !Number.isFinite(row.drAmount) || !Number.isFinite(row.crAmount) || row.drAmount < 0 || row.crAmount < 0 || !((row.drAmount > 0 && row.crAmount === 0) || (row.crAmount > 0 && row.drAmount === 0)))) {
+    return res.status(400).json({ success: false, message: 'Each journal detail row must contain an account and either a Dr.Amount or Cr.Amount.' });
   }
 
   const totalDr = cleanRows.reduce((total, row) => total + row.drAmount, 0);
-  if (totalDr <= 0) {
-    return res.status(400).json({ success: false, message: 'Journal amount must be greater than zero.' });
+  const totalCr = cleanRows.reduce((total, row) => total + row.crAmount, 0);
+  if (Math.abs(totalDr - totalCr) > 0.005) {
+    return res.status(400).json({ success: false, message: 'Total debit and credit amounts must be equal.' });
   }
 
   const query = (text, params = []) => new Promise((resolve, reject) => {
@@ -29175,7 +29176,7 @@ app.post("/account/Transaction/JournalMaster97", async (req, res) => {
       await query(`
         INSERT INTO tbJournalDetails (JournalID, SNo, SLID, GLID, DrAmount, CrAmount, Single, NotCapital)
         VALUES (?, ?, ?, ?, ?, ?, 0, 0)
-      `, [journalID, row.rowNo, row.SLID, row.GLID, row.drAmount, 0]);
+      `, [journalID, row.rowNo, row.SLID, row.GLID, row.drAmount, row.crAmount]);
     }
 
     return res.status(201).json({ success: true, message: 'Journal voucher inserted successfully.', journalID });

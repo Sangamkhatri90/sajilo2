@@ -5701,7 +5701,8 @@
                     <div class="mw-button-row mw-search-actions">
                         <button type="submit" class="mw-button">Save</button>
                         <button type="button" class="mw-button" id="cancelButton97">Cancel</button>
-                        <button class="mw-button">Import</button>
+                        <button type="button" class="mw-button" id="importJournalVoucher97">Import</button>
+                        <input type="file" id="journalVoucherExcel97" accept=".xls,.xlsx" hidden>
                     </div>
                 </fieldset>
             </form>
@@ -8244,6 +8245,7 @@
 
                 const details = Array.from(detailTable.tBodies[0]?.rows || [])
                     .map((row) => ({
+                        rowType: getCellValue(row.cells[1]) || 'Dr',
                         accountHead: getCellValue(row.cells[2]),
                         subHead: getCellValue(row.cells[3]),
                         drAmount: getCellValue(row.cells[4]),
@@ -18632,9 +18634,17 @@
                     }))
                     .filter((row) => row.accountHead || row.subHead || row.drAmount || row.crAmount);
 
-                const invalidCreditRow = details.find((row) => Number(row.crAmount || 0) > 0 || Number(row.drAmount || 0) <= 0);
-                if (invalidCreditRow) {
-                    const msg = 'Journal voucher detail rows should use Dr.Amount only.';
+                const invalidRow = details.find((row) => row.rowType === 'Dr'
+                    ? Number(row.drAmount || 0) <= 0 || Number(row.crAmount || 0) !== 0
+                    : row.rowType === 'Cr'
+                        ? Number(row.crAmount || 0) <= 0 || Number(row.drAmount || 0) !== 0
+                        : true);
+                const totalDr = details.reduce((total, row) => total + Number(row.drAmount || 0), 0);
+                const totalCr = details.reduce((total, row) => total + Number(row.crAmount || 0), 0);
+                if (invalidRow || Math.abs(totalDr - totalCr) > 0.005) {
+                    const msg = invalidRow
+                        ? 'Each journal detail row must use the amount column matching its Dr/Cr setting.'
+                        : 'Total debit and credit amounts must be equal.';
                     if (typeof showCustomAlert === 'function') {
                         showCustomAlert(msg);
                     } else {
@@ -18653,7 +18663,7 @@
                     JVUserName: journalVoucherDiv.querySelector('#JVUserName')?.value.trim(),
                     memberID: journalVoucherDiv.querySelector('#JVMemberID')?.value.trim(),
                     memberName: journalVoucherDiv.querySelector('#JVMemberName')?.value.trim(),
-                    details
+                    details: details.map(({ rowType, ...row }) => row)
                 };
 
                 try {
@@ -42722,6 +42732,7 @@
                 const optionsContainerDENew = document.getElementById('optionsContainerDENew');
                 let activeCellDENew = null;
                 let currentOptionsDENew = [];
+                let currentOptionsAreSubHeadsDENew = false;
 
                 // Fetch Account Head & Sub Head lists
                 async function loadPostingLedgersDENew() {
@@ -42791,9 +42802,14 @@
                         const rowIndex = row.rowIndex - 1;
                         const tbody = row.parentElement;
 
-                        // Keep the row type fixed to the form default: Journal = Dr, Receipt = Cr.
                         if (cellIndex === 1) {
-                            markRowTypeDENew(row, defaultRowTypeDENew);
+                            if (isJournalVoucherTableDENew) {
+                                const nextType = row.cells[1].textContent.trim() === 'Dr' ? 'Cr' : 'Dr';
+                                markRowTypeDENew(row, nextType);
+                                row.cells[nextType === 'Dr' ? 5 : 4].textContent = '';
+                            } else {
+                                markRowTypeDENew(row, defaultRowTypeDENew);
+                            }
                             row.cells[0].textContent = rowIndex + 1;
                             return;
                         }
@@ -42847,16 +42863,21 @@
                                     name: String(item.SLName || ''),
                                     alias: String(item.SlAlias || item.SLAlias || '')
                                 }));
-                            showDropdownDENew(opts, cell);
+                            showDropdownDENew(opts, cell, true);
                             if (!row.cells[1].textContent.trim()) {
                                 row.cells[1].textContent = defaultRowTypeDENew;
                             }
                             row.cells[0].textContent = rowIndex + 1; // Auto serial number in colIndex 0
                         }
                         if (cellIndex === 4 || cellIndex === 5) {
-                            if (allowedAmountColumnDENew !== null && cellIndex !== allowedAmountColumnDENew) {
-                                markRowTypeDENew(row, defaultRowTypeDENew);
-                                const msg = (isReceiptVoucherTableDENew || isDistributionTableDENew)
+                            const rowTypeDENew = row.cells[1].textContent.trim() || defaultRowTypeDENew;
+                            const wrongJournalAmountColumn = isJournalVoucherTableDENew &&
+                                cellIndex !== (rowTypeDENew === 'Cr' ? 5 : 4);
+                            if (wrongJournalAmountColumn || (!isJournalVoucherTableDENew && allowedAmountColumnDENew !== null && cellIndex !== allowedAmountColumnDENew)) {
+                                if (!isJournalVoucherTableDENew) markRowTypeDENew(row, defaultRowTypeDENew);
+                                const msg = isJournalVoucherTableDENew
+                                    ? `This row is set to ${rowTypeDENew}. Enter the amount in the ${rowTypeDENew}.Amount column.`
+                                    : (isReceiptVoucherTableDENew || isDistributionTableDENew)
                                     ? 'Receipt and distribution entries can only be entered in Cr.Amount.'
                                     : 'Journal, payment, and interest posting entries can only be entered in Dr.Amount.';
                                 if (typeof showCustomAlert === 'function') showCustomAlert(msg); else alert(msg);
@@ -42891,7 +42912,7 @@
                             input.addEventListener('blur', () => {
                                 const rawValue = input.value.trim();
                                 cell.textContent = rawValue || '';
-                                if (allowedAmountColumnDENew !== null) otherCell.textContent = '';
+                                if (isJournalVoucherTableDENew || allowedAmountColumnDENew !== null) otherCell.textContent = '';
                                 ensureTrailingBlankRowDENew(tbody);
                             });
 
@@ -42907,19 +42928,20 @@
                     });
                 }
 
-                function showDropdownDENew(options, cell) {
+                function showDropdownDENew(options, cell, isSubHeadList = false) {
                     if (!Array.isArray(options)) {
                         console.error('Options is not an array:', options);
                         options = [];
                     }
 
                     currentOptionsDENew = options;
+                    currentOptionsAreSubHeadsDENew = isSubHeadList;
                     renderDropdownOptionsDENew(options);
 
                     const rect = cell.getBoundingClientRect();
                     dropdownDENew.style.top = `${rect.bottom + window.scrollY}px`;
                     dropdownDENew.style.left = `${rect.left + window.scrollX}px`;
-                    dropdownDENew.style.width = options.some(option => typeof option === 'object')
+                    dropdownDENew.style.width = currentOptionsAreSubHeadsDENew
                         ? '360px'
                         : `${rect.width}px`;
                     dropdownDENew.style.display = 'block';
@@ -42930,13 +42952,23 @@
 
                 function renderDropdownOptionsDENew(options) {
                     optionsContainerDENew.innerHTML = '';
-                    const isSubHeadList = currentOptionsDENew.some(item => typeof item === 'object');
+                    const isSubHeadList = currentOptionsAreSubHeadsDENew;
 
                     if (isSubHeadList) {
                         const header = document.createElement('div');
                         header.style.cssText = 'position:sticky; top:0; z-index:1; background:#fff; display:grid; grid-template-columns:1fr 120px; gap:8px; padding:6px; font-weight:bold; border-bottom:1px solid #ccc;';
                         header.innerHTML = '<span>Account Head</span><span>Acc Alias</span>';
                         optionsContainerDENew.appendChild(header);
+                    }
+
+                    if (isSubHeadList && options.length === 0) {
+                        const emptyMessage = document.createElement('div');
+                        emptyMessage.style.cssText = 'padding:8px 6px; color:#666; font-size:12px;';
+                        emptyMessage.textContent = currentOptionsDENew.length === 0
+                            ? 'No sub heads exist for this account head.'
+                            : 'No sub heads match your search.';
+                        optionsContainerDENew.appendChild(emptyMessage);
+                        return;
                     }
 
                     options.forEach(item => {
@@ -43001,6 +43033,110 @@
                 initTableDropdownDENew('distribution-new-table');
                 initTableDropdownDENew('interest-posting-new-table');
                 initTableDropdownDENew('mbv-new-table');
+
+                const importJournalVoucherButton97 = document.getElementById('importJournalVoucher97');
+                const journalVoucherExcelInput97 = document.getElementById('journalVoucherExcel97');
+                const journalVoucherImportTable97 = document.getElementById('jv-new-table');
+                const expectedJournalExcelHeaders97 = [
+                    'Account Number', 'Balance', 'Account Type', 'Amount',
+                    'Interest Amount', 'Timestamp', 'Debit Amount'
+                ];
+
+                importJournalVoucherButton97?.addEventListener('click', () => journalVoucherExcelInput97?.click());
+                journalVoucherExcelInput97?.addEventListener('change', async () => {
+                    const file = journalVoucherExcelInput97.files?.[0];
+                    if (!file) return;
+
+                    const reportImport97 = (message) => {
+                        if (typeof showCustomAlert === 'function') showCustomAlert(message);
+                        else alert(message);
+                    };
+
+                    try {
+                        if (typeof XLSX === 'undefined') throw new Error('Excel import is unavailable. Please refresh the page and try again.');
+                        const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const sheet = firstSheetName && workbook.Sheets[firstSheetName];
+                        const matrix = sheet ? XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '', blankrows: false }) : [];
+                        const headers = (matrix[0] || []).map(value => String(value).trim().toLowerCase());
+                        const expectedHeaders = expectedJournalExcelHeaders97.map(value => value.toLowerCase());
+                        if (headers.length !== expectedHeaders.length || expectedHeaders.some((value, index) => headers[index] !== value)) {
+                            reportImport97('Format does not match. Select an STB Excel file with the expected Account Number, Balance, Account Type, Amount, Interest Amount, Timestamp, and Debit Amount columns.');
+                            return;
+                        }
+
+                        const excelRows = matrix.slice(1).filter(row => row.some(value => String(value).trim() !== ''));
+                        if (!excelRows.length) {
+                            reportImport97('Format does not match or the Excel file has no data rows.');
+                            return;
+                        }
+
+                        await loadPostingLedgersDENew();
+                        const normalizeAccountNumber = value => String(value ?? '').trim().replace(/\.0$/, '');
+                        const importedRows = [];
+                        const failedRows = [];
+
+                        excelRows.forEach((excelRow, index) => {
+                            const accountNumber = normalizeAccountNumber(excelRow[0]);
+                            const amount = Number(String(excelRow[3] ?? '').replace(/,/g, '').trim());
+                            if (!accountNumber || !Number.isFinite(amount) || amount <= 0) {
+                                failedRows.push(index + 2);
+                                return;
+                            }
+
+                            const subLedger = allPostingLedgersSubDENew.find(item =>
+                                normalizeAccountNumber(item.SlAlias ?? item.SLAlias) === accountNumber
+                            );
+                            const ledger = subLedger && allPostingLedgersDENew.find(item => String(item.GLID) === String(subLedger.GLID));
+                            if (!subLedger || !ledger) {
+                                failedRows.push(index + 2);
+                                return;
+                            }
+
+                            importedRows.push({ accountHead: String(ledger.GLName || '').trim(), subHead: String(subLedger.SLName || '').trim(), amount });
+                        });
+
+                        if (!importedRows.length) {
+                            reportImport97(`0 out of ${excelRows.length} Excel rows were inserted. Check the account numbers and amounts.`);
+                            return;
+                        }
+
+                        const cashLedger = allPostingLedgersDENew.find(item => String(item.GLName || '').trim().toLowerCase() === 'cash');
+                        if (!cashLedger) {
+                            reportImport97('Cash account head was not found in the ledger master. No Excel rows were imported.');
+                            return;
+                        }
+
+                        const tbody = journalVoucherImportTable97?.tBodies[0];
+                        if (!tbody) throw new Error('Journal voucher detail table was not found.');
+                        const tableRows = [];
+                        const addRow = (serial, type, accountHead, subHead, drAmount, crAmount) => {
+                            const row = document.createElement('tr');
+                            [serial, type, accountHead, subHead, drAmount, crAmount].forEach(value => {
+                                const cell = document.createElement('td');
+                                cell.textContent = String(value ?? '');
+                                row.appendChild(cell);
+                            });
+                            tableRows.push(row);
+                        };
+
+                        let totalCredit = 0;
+                        importedRows.forEach((item, index) => {
+                            totalCredit += item.amount;
+                            addRow(index + 1, 'Cr', item.accountHead, item.subHead, '', item.amount.toFixed(2));
+                        });
+                        addRow(importedRows.length + 1, 'Dr', String(cashLedger.GLName).trim(), '', totalCredit.toFixed(2), '');
+                        tbody.replaceChildren(...tableRows);
+
+                        let message = `${importedRows.length} out of ${excelRows.length} Excel rows were inserted into the table. A Cash debit balancing row was added.`;
+                        if (failedRows.length) message += ` Skipped Excel row${failedRows.length === 1 ? '' : 's'}: ${failedRows.join(', ')}.`;
+                        reportImport97(message);
+                    } catch (error) {
+                        reportImport97(error.message || 'Unable to import this Excel file.');
+                    } finally {
+                        journalVoucherExcelInput97.value = '';
+                    }
+                });
             </script>
 
 
