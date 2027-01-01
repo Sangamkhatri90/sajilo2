@@ -29179,7 +29179,7 @@ app.post("/account/Transaction/JournalMaster97", async (req, res) => {
       `, [journalID, row.rowNo, row.SLID, row.GLID, row.drAmount, row.crAmount]);
     }
 
-    return res.status(201).json({ success: true, message: 'Journal voucher inserted successfully.', journalID });
+    return res.status(201).json({ success: true, message: 'Journal voucher inserted successfully.', journalID, detailsInserted: resolvedDetails.length });
   } catch (error) {
     if (createdJournalID) {
       try {

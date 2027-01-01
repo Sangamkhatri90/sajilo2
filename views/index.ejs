@@ -18627,6 +18627,7 @@
 
                 const details = Array.from(detailTable.tBodies[0]?.rows || [])
                     .map((row) => ({
+                        rowType: getCellValue(row.cells[1]) || 'Dr',
                         accountHead: getCellValue(row.cells[2]),
                         subHead: getCellValue(row.cells[3]),
                         drAmount: getCellValue(row.cells[4]),
@@ -18678,9 +18679,13 @@
                     }
 
                     if (typeof showCustomAlert === 'function') {
-                        showCustomAlert(result.message);
+                        showCustomAlert(result.detailsInserted
+                            ? `${result.message} (${result.detailsInserted} detail rows saved.)`
+                            : result.message);
                     } else {
-                        alert(result.message);
+                        alert(result.detailsInserted
+                            ? `${result.message} (${result.detailsInserted} detail rows saved.)`
+                            : result.message);
                     }
                     journalVoucherForm.reset();
                     journalVoucherDiv.style.display = 'none';
