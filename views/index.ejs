@@ -43049,17 +43049,18 @@
                 initTableDropdownDENew('interest-posting-new-table');
                 initTableDropdownDENew('mbv-new-table');
 
-                const importJournalVoucherButton97 = document.getElementById('importJournalVoucher97');
-                const journalVoucherExcelInput97 = document.getElementById('journalVoucherExcel97');
-                const journalVoucherImportTable97 = document.getElementById('jv-new-table');
                 const expectedJournalExcelHeaders97 = [
                     'Account Number', 'Balance', 'Account Type', 'Amount',
                     'Interest Amount', 'Timestamp', 'Debit Amount'
                 ];
 
-                importJournalVoucherButton97?.addEventListener('click', () => journalVoucherExcelInput97?.click());
-                journalVoucherExcelInput97?.addEventListener('change', async () => {
-                    const file = journalVoucherExcelInput97.files?.[0];
+                const bindJournalVoucherExcelImport97 = (buttonId, inputId, tableId) => {
+                    const importButton = document.getElementById(buttonId);
+                    const excelInput = document.getElementById(inputId);
+                    const importTable = document.getElementById(tableId);
+                    importButton?.addEventListener('click', () => excelInput?.click());
+                    excelInput?.addEventListener('change', async () => {
+                    const file = excelInput.files?.[0];
                     if (!file) return;
 
                     const reportImport97 = (message) => {
@@ -43122,7 +43123,7 @@
                             return;
                         }
 
-                        const tbody = journalVoucherImportTable97?.tBodies[0];
+                        const tbody = importTable?.tBodies[0];
                         if (!tbody) throw new Error('Journal voucher detail table was not found.');
                         const tableRows = [];
                         const addRow = (serial, type, accountHead, subHead, drAmount, crAmount) => {
@@ -43149,9 +43150,12 @@
                     } catch (error) {
                         reportImport97(error.message || 'Unable to import this Excel file.');
                     } finally {
-                        journalVoucherExcelInput97.value = '';
+                        excelInput.value = '';
                     }
                 });
+                };
+                bindJournalVoucherExcelImport97('importJournalVoucher97', 'journalVoucherExcel97', 'jv-new-table');
+                bindJournalVoucherExcelImport97('importJournalVoucher182', 'journalVoucherExcel182', 'jv-new-table2');
             </script>
 
 
